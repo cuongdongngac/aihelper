@@ -8,6 +8,7 @@ import {
   getCategoriesWithCounts,
   getCategoryWithPrompts,
 } from "@/lib/queries";
+import { tabInfo, themeOf } from "@/lib/themes";
 
 export const revalidate = 60;
 
@@ -38,12 +39,14 @@ export default async function CategoryPage({ params }: Props) {
   if (!result.category) notFound();
 
   const { category, prompts } = result;
+  const theme = themeOf(category.slug, category.order_index);
+  const tab = tabInfo(theme.tab);
 
   return (
     <main className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
       {/* Đường dẫn + tiêu đề */}
       <nav
-        className="flex items-center gap-1.5 pt-5 text-base text-slate-500"
+        className="flex flex-wrap items-center gap-1.5 pt-5 text-base text-slate-500"
         aria-label="Đường dẫn"
       >
         <Link
@@ -52,6 +55,13 @@ export default async function CategoryPage({ params }: Props) {
         >
           <House className="h-4 w-4" aria-hidden />
           Trang chủ
+        </Link>
+        <ChevronRight className="h-4 w-4" aria-hidden />
+        <Link
+          href={`/?tab=${tab.id}`}
+          className="hover:text-teal-700"
+        >
+          {tab.name}
         </Link>
         <ChevronRight className="h-4 w-4" aria-hidden />
         <span aria-current="page" className="font-medium text-slate-800">
@@ -64,8 +74,8 @@ export default async function CategoryPage({ params }: Props) {
           {category.name}
         </h1>
         <p className="mt-1 text-base text-slate-600">
-          {prompts.length} câu lệnh — bấm nút sao chép ở góc phải mỗi thẻ rồi
-          dán vào AI.
+          {theme.name} • {prompts.length} câu lệnh — bấm nút sao chép ở góc
+          phải mỗi thẻ rồi dán vào AI.
         </p>
       </div>
 

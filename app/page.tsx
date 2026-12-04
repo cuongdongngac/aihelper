@@ -1,11 +1,16 @@
-import Link from "next/link";
-import { ChevronRight, Database, Search, Settings2 } from "lucide-react";
+import { Database, Search, Settings2 } from "lucide-react";
+import { CategoryBrowser } from "@/components/CategoryBrowser";
 import { getCategoriesWithCounts } from "@/lib/queries";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import type { TabId } from "@/lib/themes";
 
 export const revalidate = 60;
 
-export default async function HomePage() {
+type Props = { searchParams?: { tab?: string } };
+
+export default async function HomePage({ searchParams }: Props) {
+  const initialTab: TabId =
+    searchParams?.tab === "chuyen-mon" ? "chuyen-mon" : "tram";
   const siteName =
     process.env.SITE_NAME ?? "Cẩm nang Ứng dụng AI cho Cán bộ Y tế Tuyến cơ sở";
 
@@ -92,35 +97,8 @@ export default async function HomePage() {
         </form>
       </div>
 
-      {/* Lưới danh mục */}
-      <nav
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-        aria-label="Danh sách nhóm công việc"
-      >
-        {categories.map((c) => (
-          <Link
-            key={c.id}
-            href={`/danh-muc/${c.slug}`}
-            className="group flex min-h-[88px] items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-teal-600/40 hover:shadow-md"
-          >
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-xl font-bold text-teal-700 ring-1 ring-inset ring-teal-600/20 transition-colors group-hover:bg-teal-600 group-hover:text-white">
-              {c.order_index || "•"}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-lg font-semibold leading-snug text-slate-900">
-                {c.name}
-              </span>
-              <span className="mt-0.5 block text-base text-slate-500">
-                {c.prompt_count} câu lệnh
-              </span>
-            </span>
-            <ChevronRight
-              className="h-6 w-6 shrink-0 text-slate-300 transition-all group-hover:translate-x-1 group-hover:text-teal-600"
-              aria-hidden
-            />
-          </Link>
-        ))}
-      </nav>
+      {/* Duyệt theo tab + chủ đề */}
+      <CategoryBrowser categories={categories} initialTab={initialTab} />
     </main>
   );
 }
