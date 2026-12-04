@@ -73,6 +73,22 @@ Mở [http://localhost:3000](http://localhost:3000) trong trình duyệt.
 - `app/login/page.tsx`, `app/admin/page.tsx`,
   `components/admin/*` — xác thực và quản trị.
 - `app/auth/callback/route.ts` — đổi mã OAuth (Google) lấy session.
+
+## Cài như ứng dụng (PWA)
+
+Web đạt chuẩn cài đặt của Android/iOS (phỏng theo dự án giapha-os):
+
+- `public/manifest.webmanifest` + icon trong `public/icons/` (sinh bằng
+  `node scripts/generate-pwa-icons.mjs`, thuần Node.js không cần thêm gói).
+- `public/sw.js` chỉ cache tài nguyên tĩnh có mã băm và icon, không cache
+  dữ liệu; mất mạng hiện `public/offline.html`. Service worker chỉ đăng ký
+  ở bản production (`components/PwaRegister.tsx`).
+- Nút **Cài ứng dụng** trên thanh đầu trang (`components/InstallAppButton.tsx`):
+  Android bấm là cài, iPhone mở hướng dẫn "Chia sẻ → Thêm vào MH chính".
+- `next.config.mjs` ép đúng Content-Type và chống cache cho manifest/SW.
+
+Lưu ý: trình duyệt chỉ cho cài PWA qua **HTTPS** (hoặc `localhost` lúc dev).
+Sau khi đổi icon/manifest, tăng `VERSION` trong `public/sw.js` để xóa cache cũ.
 - `lib/` — Supabase client/server, types, query, chuẩn hóa tiếng Việt.
 - `scripts/seed.mjs` — bóc tách `prompt.md` → `supabase/seed.sql` + seed trực tiếp.
 - `supabase/admin.sql` — policy admin, profiles, trigger, bucket.

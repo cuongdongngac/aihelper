@@ -17,6 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { InstallAppButton } from "./InstallAppButton";
 
 type Account = { email: string; isAdmin: boolean } | null;
 
@@ -113,8 +114,9 @@ export function SiteHeader({ siteName }: { siteName: string }) {
           </span>
         </Link>
 
-        {/* Nút menu ngữ cảnh duy nhất cho mọi thiết bị */}
-        <div className="relative">
+        {/* Nút cài app (PWA) + menu ngữ cảnh */}
+        <div className="relative flex items-center gap-2">
+          <InstallAppButton appName={siteName} />
           {account === undefined ? (
             <span className="block h-10 w-16 animate-pulse rounded-full bg-slate-100" />
           ) : (
