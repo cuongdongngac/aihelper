@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "seed:guideline": "node scripts/seed-guideline.mjs",
+    "seed:clinical": "node scripts/seed-clinical.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
