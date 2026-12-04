@@ -1,0 +1,81 @@
+# Cẩm nang Ứng dụng AI cho Cán bộ Y tế Tuyến cơ sở
+
+Ứng dụng web công khai (không cần đăng nhập) giúp bác sĩ, điều dưỡng, cán bộ
+trạm y tế xã/phường tra cứu và sao chép các câu lệnh AI mẫu theo từng nhóm
+công việc. Kèm trang quản trị `/admin` để nhập liệu.
+
+Tech stack: Next.js 14 (App Router) + TypeScript + Tailwind CSS +
+`lucide-react` + Supabase.
+
+## Chạy dự án
+
+```bash
+npm install
+npm run dev
+```
+
+Mở [http://localhost:3000](http://localhost:3000) trong trình duyệt.
+
+## Cấu hình Supabase
+
+1. Tạo tệp `.env.local` theo mẫu `.env.example` với 2 biến:
+   `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   (chấp nhận cả tên key mới `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`).
+2. Chạy `schema.sql` trong Supabase SQL Editor (tạo 3 bảng + RLS đọc công khai).
+3. Chạy `supabase/admin.sql` (tạo bảng `profiles`, trigger gán admin đầu tiên,
+   policy ghi cho admin, bucket Storage `samples`).
+   Chạy tiếp `supabase/users.sql` (các hàm quản lý người dùng cho admin:
+   xem danh sách, tạo tài khoản, đổi vai trò, xóa tài khoản).
+4. Nạp dữ liệu 1 trong 2 cách:
+   - **Cách A (khuyên dùng):** chạy `supabase/seed.sql` trong SQL Editor.
+   - **Cách B:** thêm `SUPABASE_SERVICE_ROLE_KEY` vào `.env.local` rồi chạy
+     `npm run seed` (vừa tái sinh `seed.sql` từ `prompt.md` vừa nạp thẳng vào DB).
+
+## Tài khoản quản trị
+
+- Tab **Đăng ký** trên `/login` chỉ hiện khi hệ thống chưa có người dùng nào
+  (hàm `needs_setup()` trong `supabase/admin.sql` — nhớ chạy lại file này).
+  Tài khoản đầu tiên tự động thành Quản trị viên (nhờ trigger); từ tài
+  khoản thứ hai trở đi không thể tự đăng ký email nữa.
+- Nút **Đăng nhập bằng Google** luôn hiện. Tài khoản Google đăng nhập lần
+  đầu cũng tạo hồ sơ qua trigger (tài khoản đầu tiên vẫn thành admin).
+- Đăng nhập bằng tài khoản admin sẽ vào `/admin`: quản lý Danh mục, thêm/sửa
+  prompt, gạt xuất bản, tải file mẫu lên bucket `samples`.
+- Tab **Người dùng** trong `/admin`: thêm tài khoản cho chuyên gia y tế
+  (chọn vai trò Quản trị viên để họ hiệu chỉnh kho câu lệnh), đổi vai trò
+  hoặc xóa tài khoản. Tài khoản mới được tự xác thực email, đăng nhập được
+  ngay.
+- Tài khoản thường đăng nhập sẽ thấy thông báo không có quyền quản trị.
+
+## Bật đăng nhập Google (Supabase Dashboard)
+
+1. Google Cloud Console → Credentials → tạo **OAuth client ID** (loại Web):
+   Authorized redirect URI là
+   `https://<project-ref>.supabase.co/auth/v1/callback`.
+2. Supabase Dashboard → Authentication → Providers → **Google**: Enable,
+   dán Client ID + Client Secret vừa tạo, Save.
+3. Authentication → URL Configuration: `Site URL` là domain chạy thật của
+   web (bản dev thêm `http://localhost:3000` vào Redirect URLs).
+4. Không cần biến môi trường mới — code dùng chung URL/anon key đã có.
+
+## Cấu trúc thư mục
+
+- `app/page.tsx` — trang chủ: lưới danh mục kèm số lượng prompt.
+- `app/danh-muc/[slug]/page.tsx` — danh sách prompt trong một danh mục
+  (thanh bên trên máy tính, dãy nút vuốt ngang trên điện thoại).
+- `app/tim-kiem/page.tsx`, `components/SearchResults.tsx` — tìm kiếm không
+  dấu toàn bộ kho câu lệnh.
+- `components/SiteHeader.tsx`, `SiteFooter.tsx` — khung chung: header dính
+  với một nút menu ngữ cảnh duy nhất (nội dung đổi theo khách / người
+  dùng / quản trị viên, mục quản trị trỏ thẳng từng thẻ `/admin?tab=`).
+- `components/PromptCard.tsx`, `CopyIconButton.tsx`, `GuideAccordion.tsx`,
+  `HighlightPrompt.tsx`, `CategoryNav.tsx` — thẻ prompt và các khối con.
+- `app/login/page.tsx`, `app/admin/page.tsx`,
+  `components/admin/*` — xác thực và quản trị.
+- `app/auth/callback/route.ts` — đổi mã OAuth (Google) lấy session.
+- `lib/` — Supabase client/server, types, query, chuẩn hóa tiếng Việt.
+- `scripts/seed.mjs` — bóc tách `prompt.md` → `supabase/seed.sql` + seed trực tiếp.
+- `supabase/admin.sql` — policy admin, profiles, trigger, bucket.
+- `components/admin/UserManager.tsx`, `supabase/users.sql` — quản lý người
+  dùng (thêm tài khoản admin, đổi vai trò, xóa).
+- `schema.sql`, `guide.md`, `prompt.md` — tài liệu gốc của dự án.
