@@ -13,7 +13,7 @@ type Props = {
 /**
  * Điều hướng giữa các danh mục, gom theo tab + chủ đề:
  * - Máy tính: thanh bên với tiêu đề tab/chủ đề.
- * - Điện thoại/máy tính bảng: 2 nút chọn tab + dãy pill của tab đang xem.
+ * - Điện thoại/máy tính bảng: các nút chọn tab + dãy pill của tab đang xem.
  */
 export function CategoryNav({ categories, activeSlug }: Props) {
   const groups = useMemo(() => groupByTheme(categories), [categories]);

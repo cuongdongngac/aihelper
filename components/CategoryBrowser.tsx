@@ -12,8 +12,8 @@ type Props = {
 };
 
 /**
- * Duyệt kho câu lệnh theo 2 tab ("Việc trạm" / "Tra cứu chuyên môn"),
- * mỗi tab gom các nhóm công việc theo chủ đề.
+ * Duyệt kho câu lệnh theo 3 tab ("Việc trạm" / "Tra cứu chuyên môn" /
+ * "Tham mưu UBND xã"), mỗi tab gom các nhóm công việc theo chủ đề.
  */
 export function CategoryBrowser({ categories, initialTab }: Props) {
   const [activeTab, setActiveTab] = useState<TabId>(initialTab);
@@ -32,9 +32,9 @@ export function CategoryBrowser({ categories, initialTab }: Props) {
 
   return (
     <div>
-      {/* Hai tab lớn */}
+      {/* Các tab lớn */}
       <div
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-3"
         role="tablist"
         aria-label="Chọn mảng công việc"
       >

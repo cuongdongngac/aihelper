@@ -10,7 +10,8 @@
     "lint": "next lint",
     "seed": "node scripts/seed.mjs",
     "seed:guideline": "node scripts/seed-guideline.mjs",
-    "seed:clinical": "node scripts/seed-clinical.mjs"
+    "seed:clinical": "node scripts/seed-clinical.mjs",
+    "seed:ubnd": "node scripts/seed-ubnd.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

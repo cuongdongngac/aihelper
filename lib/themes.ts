@@ -7,7 +7,9 @@ import {
   ClipboardList,
   FolderOpen,
   HeartPulse,
+  Landmark,
   Microscope,
+  ScrollText,
   Search,
   ShieldCheck,
   Stethoscope,
@@ -15,16 +17,16 @@ import {
 import type { CategoryWithCount } from "@/lib/types";
 
 /**
- * Cấu hình trình bày: 2 tab + 8 chủ đề gom các danh mục trong DB.
+ * Cấu hình trình bày: 3 tab + 9 chủ đề gom các danh mục trong DB.
  *
  * KHÔNG cần sửa DB:
  * - Tab chia theo ranh giới order_index có sẵn: <= TAB_BOUNDARY là việc trạm,
- *   còn lại là tra cứu chuyên môn.
+ *   >= UBND_MIN_ORDER là tham mưu UBND xã, còn lại là tra cứu chuyên môn.
  * - Chủ đề là danh sách slug tĩnh. Danh mục mới do admin thêm (chưa có trong
  *   danh sách) tự rơi vào nhóm "Chủ đề khác" của đúng tab theo order_index.
  */
 
-export type TabId = "tram" | "chuyen-mon";
+export type TabId = "tram" | "chuyen-mon" | "ubnd-xa";
 
 export type TabInfo = {
   id: TabId;
@@ -54,13 +56,24 @@ export const TABS: TabInfo[] = [
     description: "Tầm soát, dự phòng, bệnh lý theo hướng dẫn thực hành",
     icon: Microscope,
   },
+  {
+    id: "ubnd-xa",
+    name: "Tham mưu UBND xã",
+    description: "Trợ giúp xã hội, chính sách, ATTP, tệ nạn xã hội",
+    icon: Landmark,
+  },
 ];
 
 /** order_index <= TAB_BOUNDARY thuộc tab việc trạm. */
 export const TAB_BOUNDARY = 13;
 
+/** order_index >= UBND_MIN_ORDER thuộc tab tham mưu UBND xã. */
+export const UBND_MIN_ORDER = 37;
+
 export function tabOf(orderIndex: number): TabId {
-  return orderIndex <= TAB_BOUNDARY ? "tram" : "chuyen-mon";
+  if (orderIndex <= TAB_BOUNDARY) return "tram";
+  if (orderIndex >= UBND_MIN_ORDER) return "ubnd-xa";
+  return "chuyen-mon";
 }
 
 export function tabInfo(id: TabId): TabInfo {
@@ -164,6 +177,19 @@ export const THEMES: Theme[] = [
       "chuyen-da-cap-cuu-san-hau-san",
     ],
   },
+  // ---- Tab tham mưu UBND xã (order 37+) ----
+  {
+    id: "tham-muu-chinh-sach",
+    tab: "ubnd-xa",
+    name: "Tham mưu chính sách & quản lý nhà nước",
+    icon: ScrollText,
+    slugs: [
+      "tro-giup-xa-hoi-huu-tri",
+      "khuyet-tat-nct-tre-em",
+      "phong-chong-te-nan-xa-hoi",
+      "attp-duoc-thiet-bi-y-te",
+    ],
+  },
 ];
 
 const themeBySlug = new Map<string, Theme>();
@@ -199,7 +225,7 @@ export type TabGroup = {
   promptCount: number;
 };
 
-/** Gom danh mục phẳng từ DB thành 2 tab, mỗi tab gồm các nhóm chủ đề. */
+/** Gom danh mục phẳng từ DB thành 3 tab, mỗi tab gồm các nhóm chủ đề. */
 export function groupByTheme(categories: CategoryWithCount[]): TabGroup[] {
   const buckets = new Map<string, CategoryWithCount[]>();
   for (const c of categories) {

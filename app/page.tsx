@@ -9,8 +9,9 @@ export const revalidate = 60;
 type Props = { searchParams?: { tab?: string } };
 
 export default async function HomePage({ searchParams }: Props) {
+  const tabParam = searchParams?.tab;
   const initialTab: TabId =
-    searchParams?.tab === "chuyen-mon" ? "chuyen-mon" : "tram";
+    tabParam === "chuyen-mon" || tabParam === "ubnd-xa" ? tabParam : "tram";
   const siteName =
     process.env.SITE_NAME ?? "Cẩm nang Ứng dụng AI cho Cán bộ Y tế Tuyến cơ sở";
 

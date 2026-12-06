@@ -26,10 +26,14 @@ Mở [http://localhost:3000](http://localhost:3000) trong trình duyệt.
    policy ghi cho admin, bucket Storage `samples`).
    Chạy tiếp `supabase/users.sql` (các hàm quản lý người dùng cho admin:
    xem danh sách, tạo tài khoản, đổi vai trò, xóa tài khoản).
-4. Nạp dữ liệu 1 trong 2 cách:
-   - **Cách A (khuyên dùng):** chạy `supabase/seed.sql` trong SQL Editor.
+4. Nạp dữ liệu 1 trong 2 cách (chạy đủ 4 file seed theo thứ tự):
+   - **Cách A (khuyên dùng):** chạy lần lượt `supabase/seed.sql`,
+     `supabase/seed-guideline.sql`, `supabase/seed-clinical.sql`,
+     `supabase/seed-ubnd.sql` trong SQL Editor.
    - **Cách B:** thêm `SUPABASE_SERVICE_ROLE_KEY` vào `.env.local` rồi chạy
-     `npm run seed` (vừa tái sinh `seed.sql` từ `prompt.md` vừa nạp thẳng vào DB).
+     `npm run seed`, `npm run seed:guideline`, `npm run seed:clinical`,
+     `npm run seed:ubnd` (mỗi lệnh vừa tái sinh file SQL từ file `prompt*.md`
+     tương ứng vừa nạp thẳng vào DB).
 
 ## Tài khoản quản trị
 
@@ -91,6 +95,10 @@ Lưu ý: trình duyệt chỉ cho cài PWA qua **HTTPS** (hoặc `localhost` lú
 Sau khi đổi icon/manifest, tăng `VERSION` trong `public/sw.js` để xóa cache cũ.
 - `lib/` — Supabase client/server, types, query, chuẩn hóa tiếng Việt.
 - `scripts/seed.mjs` — bóc tách `prompt.md` → `supabase/seed.sql` + seed trực tiếp.
+- `scripts/seed-guideline.mjs`, `scripts/seed-clinical.mjs`,
+  `scripts/seed-ubnd.mjs` — tương tự cho 3 bộ câu lệnh GL, clinical, UB
+  (từ `prompt-guideline-2020.md`, `prompt-clinical-guidelines.md`,
+  `prompt-ubnd-xa.md`).
 - `supabase/admin.sql` — policy admin, profiles, trigger, bucket.
 - `components/admin/UserManager.tsx`, `supabase/users.sql` — quản lý người
   dùng (thêm tài khoản admin, đổi vai trò, xóa).
