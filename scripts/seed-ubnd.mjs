@@ -1,5 +1,5 @@
 /**
- * Boc tach prompt-ubnd-xa.md (4 nhom file 1-4, 11 prompt UB.1-UB.11)
+ * Boc tach prompt-ubnd-xa.md (7 nhom file 1-7, 18 prompt UB.1-UB.18)
  * va seed vao Supabase.
  *
  * Cach dung:
@@ -14,9 +14,9 @@
  * - DB hien co: 13 nhom YT (order 1-13) + 7 nhom GL (order 14-20)
  *   + 16 nhom clinical (order 21-36); 128 prompt YT (order 1-128)
  *   + 60 prompt GL (order 129-188) + 72 prompt clinical (order 189-260).
- * - File nay: 4 nhom DB moi co order_index 37-40, 11 prompt UB.1-UB.11
- *   co order_index = num + 260 (261-271).
- * - Chay lai an toan: chi xoa prompt co title LIKE 'UB.%' trong order 261-271.
+ * - File nay: 7 nhom DB moi co order_index 37-43, 18 prompt UB.1-UB.18
+ *   co order_index = num + 260 (261-278).
+ * - Chay lai an toan: chi xoa prompt co title LIKE 'UB.%' trong order 261-278.
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -25,19 +25,22 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SQL_ONLY = process.argv.includes("--sql-only");
 
-// fileNo: so nhom trong file md (1-4). order: order_index trong DB (37-40).
+// fileNo: so nhom trong file md (1-7). order: order_index trong DB (37-43).
 const GROUPS = [
   { fileNo: 1, order: 37, name: "Trợ giúp xã hội, hưu trí xã hội và mai táng phí", slug: "tro-giup-xa-hoi-huu-tri" },
   { fileNo: 2, order: 38, name: "Người khuyết tật, người cao tuổi và trẻ em", slug: "khuyet-tat-nct-tre-em" },
   { fileNo: 3, order: 39, name: "Phòng chống tệ nạn xã hội", slug: "phong-chong-te-nan-xa-hoi" },
   { fileNo: 4, order: 40, name: "An toàn thực phẩm, dược và thiết bị y tế", slug: "attp-duoc-thiet-bi-y-te" },
+  { fileNo: 5, order: 41, name: "Bảo hiểm y tế", slug: "bao-hiem-y-te" },
+  { fileNo: 6, order: 42, name: "Y tế dự phòng, phòng chống dịch và quản lý Trạm Y tế", slug: "y-te-du-phong-chong-dich-tram-y-te" },
+  { fileNo: 7, order: 43, name: "Tiếp nhận, triển khai và góp ý văn bản cấp trên", slug: "tiep-nhan-trien-khai-van-ban" },
 ];
 
-const ORDER_OFFSET = 260; // UB.1 -> 261, UB.11 -> 271
+const ORDER_OFFSET = 260; // UB.1 -> 261, UB.18 -> 278
 const ORDER_MIN = 1 + ORDER_OFFSET; // 261
-const ORDER_MAX = 11 + ORDER_OFFSET; // 271
+const ORDER_MAX = 18 + ORDER_OFFSET; // 278
 const NUM_MIN = 1;
-const NUM_MAX = 11;
+const NUM_MAX = 18;
 const PREFIX = "UB";
 
 // Tu khoa trong [ngoac] cho thay can dinh kem/dan tai lieu vao AI.
@@ -70,8 +73,8 @@ function parsePromptFile() {
   // Cat file theo "#### NHÓM <n>. <ten>".
   const headerRe = /^#### NHÓM (\d+)\.\s*(.+)$/gm;
   const headers = [...text.matchAll(headerRe)];
-  if (headers.length !== 4) {
-    throw new Error(`Cần đúng 4 nhóm, nhưng tìm thấy ${headers.length}.`);
+  if (headers.length !== 7) {
+    throw new Error(`Cần đúng 7 nhóm, nhưng tìm thấy ${headers.length}.`);
   }
 
   const prompts = [];
@@ -124,15 +127,15 @@ function parsePromptFile() {
     });
   });
 
-  // Kiem tra du 11 prompt, so thu tu lien tuc 1..11.
+  // Kiem tra du 18 prompt, so thu tu lien tuc 1..18.
   const nums = prompts.map((p) => p.num).sort((a, b) => a - b);
-  if (nums.length !== 11 || nums.some((n, i) => n !== NUM_MIN + i)) {
-    throw new Error(`Cần đủ UB.1–UB.11 (11 prompt), thực tế bóc được ${nums.length} prompt.`);
+  if (nums.length !== 18 || nums.some((n, i) => n !== NUM_MIN + i)) {
+    throw new Error(`Cần đủ UB.1–UB.18 (18 prompt), thực tế bóc được ${nums.length} prompt.`);
   }
-  // Kiem tra nhom file 1..4 lien tuc.
+  // Kiem tra nhom file 1..7 lien tuc.
   const fileNos = [...new Set(prompts.map((p) => p.groupNo))].sort((a, b) => a - b);
-  if (fileNos.length !== 4 || fileNos.some((n, i) => n !== 1 + i)) {
-    throw new Error(`Nhóm file phải là 1–4 liên tục, thực tế: ${fileNos.join(",")}.`);
+  if (fileNos.length !== 7 || fileNos.some((n, i) => n !== 1 + i)) {
+    throw new Error(`Nhóm file phải là 1–7 liên tục, thực tế: ${fileNos.join(",")}.`);
   }
   return prompts.sort((a, b) => a.num - b.num);
 }
@@ -144,10 +147,10 @@ function buildSeedSql(prompts) {
   const byFileNo = new Map(GROUPS.map((g) => [g.fileNo, g]));
   const lines = [];
   lines.push("-- ============================================================");
-  lines.push("-- Seed 4 nhóm + 11 prompt UBND xã (UB.1–UB.11) — TỰ ĐỘNG SINH RA");
+  lines.push("-- Seed 7 nhóm + 18 prompt UBND xã (UB.1–UB.18) — TỰ ĐỘNG SINH RA");
   lines.push("-- Nguồn: prompt-ubnd-xa.md (chắt lọc từ task.txt) | Sinh bởi: node scripts/seed-ubnd.mjs");
   lines.push("-- Chạy trong Supabase Dashboard → SQL Editor. An toàn chạy lại.");
-  lines.push("-- Nhóm file 1–4 → danh mục DB order 37–40; prompt order_index 261–271.");
+  lines.push("-- Nhóm file 1–7 → danh mục DB order 37–43; prompt order_index 261–278.");
   lines.push("-- Không đụng tới 13 nhóm YT (1–13), 7 nhóm GL (14–20), 16 nhóm clinical (21–36),");
   lines.push("-- 128 prompt YT.1–YT.128 (order 1–128), 60 prompt GL (order 129–188),");
   lines.push("-- 72 prompt clinical YT.129–YT.200 (order 189–260).");
@@ -157,12 +160,12 @@ function buildSeedSql(prompts) {
   lines.push(`DELETE FROM public.prompt_categories WHERE prompt_id IN (SELECT id FROM public.prompts WHERE title LIKE '${PREFIX}.%' AND order_index BETWEEN ${ORDER_MIN} AND ${ORDER_MAX});`);
   lines.push(`DELETE FROM public.prompts WHERE title LIKE '${PREFIX}.%' AND order_index BETWEEN ${ORDER_MIN} AND ${ORDER_MAX};`);
   lines.push("");
-  lines.push("-- 2. Danh mục (4 nhóm mới, order 37-40)");
+  lines.push("-- 2. Danh mục (7 nhóm mới, order 37-43)");
   lines.push("INSERT INTO public.categories (name, slug, order_index) VALUES");
   lines.push(GROUPS.map((g) => `  (${sqlStr(g.name)}, ${sqlStr(g.slug)}, ${g.order})`).join(",\n"));
   lines.push("ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, order_index = EXCLUDED.order_index;");
   lines.push("");
-  lines.push("-- 3. Prompts (11 câu lệnh, order_index 261-271)");
+  lines.push("-- 3. Prompts (18 câu lệnh, order_index 261-278)");
   lines.push("INSERT INTO public.prompts (title, prompt_content, guide_text, required_docs, recommended_ai, is_published, order_index) VALUES");
   lines.push(prompts.map((p) =>
     `  (${sqlStr(p.title)}, ${sqlStr(p.prompt_content)}, ${sqlStr(p.guide_text)}, ${sqlStr(p.required_docs)}, ${sqlStr(p.recommended_ai)}, true, ${p.num + ORDER_OFFSET})`
@@ -220,7 +223,7 @@ async function seedDirect(prompts, env) {
   };
 
   console.log("\nĐang seed trực tiếp vào Supabase…");
-  // Don du lieu UB cu (order 261-271). Khong dung toi YT / GL / clinical.
+  // Don du lieu UB cu (order 261-278). Khong dung toi YT / GL / clinical.
   // prompt_categories co ON DELETE CASCADE theo prompt_id nen xoa prompt la du.
   const stale = await api(`prompts?select=id&and=(order_index.gte.${ORDER_MIN},order_index.lte.${ORDER_MAX})`);
   if (stale.length > 0) {

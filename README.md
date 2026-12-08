@@ -49,7 +49,24 @@ Mở [http://localhost:3000](http://localhost:3000) trong trình duyệt.
   (chọn vai trò Quản trị viên để họ hiệu chỉnh kho câu lệnh), đổi vai trò
   hoặc xóa tài khoản. Tài khoản mới được tự xác thực email, đăng nhập được
   ngay.
-- Tài khoản thường đăng nhập sẽ thấy thông báo không có quyền quản trị.
+- Tài khoản thường đăng nhập xong quay về trang công khai (`?next=`), và
+  thấy thêm nút **Chat với Dify** (icon robot) cạnh nút sao chép trên mỗi
+  thẻ prompt. Khách chưa đăng nhập không thấy nút này.
+- Trang `/login` hỗ trợ `?next=` (chỉ cho redirect nội bộ): admin luôn về
+  `/admin`, user thường về đúng trang đã bấm Đăng nhập.
+
+## Nút "Chat với Dify" (demo)
+
+Khai 3 biến môi trường trong `.env.local` (xem `.env.example`):
+
+- `NEXT_PUBLIC_DIFY_CHAT_URL` — URL public của Dify chatbot app sau khi
+  Publish. Để trống = ẩn nút.
+- `NEXT_PUBLIC_DIFY_PROMPT_PARAM` — tên tham số query chứa nội dung prompt
+  (mặc định `prefill`, phải khớp bản patch prefill phía `dify/web`).
+- `NEXT_PUBLIC_DIFY_EXTRA_QUERY` — query tĩnh bổ sung (không bắt buộc).
+
+Khi bấm nút, web mở Dify ở tab mới kèm nội dung prompt, đồng thời chép
+prompt vào clipboard để dự phòng khi Dify chưa có prefill.
 
 ## Bật đăng nhập Google (Supabase Dashboard)
 

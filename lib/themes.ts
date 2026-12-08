@@ -59,7 +59,7 @@ export const TABS: TabInfo[] = [
   {
     id: "ubnd-xa",
     name: "Tham mưu UBND xã",
-    description: "Trợ giúp xã hội, chính sách, ATTP, tệ nạn xã hội",
+    description: "Trợ giúp xã hội, BHYT, ATTP, y tế dự phòng, văn bản",
     icon: Landmark,
   },
 ];
@@ -188,6 +188,9 @@ export const THEMES: Theme[] = [
       "khuyet-tat-nct-tre-em",
       "phong-chong-te-nan-xa-hoi",
       "attp-duoc-thiet-bi-y-te",
+      "bao-hiem-y-te",
+      "y-te-du-phong-chong-dich-tram-y-te",
+      "tiep-nhan-trien-khai-van-ban",
     ],
   },
 ];

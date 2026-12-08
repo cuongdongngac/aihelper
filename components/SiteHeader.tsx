@@ -213,7 +213,7 @@ export function SiteHeader({ siteName }: { siteName: string }) {
                     </button>
                   ) : (
                     <Link
-                      href="/login"
+                      href={`/login?next=${encodeURIComponent(pathname)}`}
                       className="flex items-center gap-2.5 px-4 py-2.5 text-base font-medium text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-800"
                     >
                       <LogIn className="h-4 w-4" aria-hidden />

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, Download, Sparkles } from "lucide-react";
 import type { PromptWithCategories } from "@/lib/types";
+import { ChatWithDifyButton } from "./ChatWithDifyButton";
 import { CopyIconButton } from "./CopyIconButton";
 import { GuideAccordion } from "./GuideAccordion";
 import { HighlightPrompt } from "./HighlightPrompt";
@@ -17,6 +18,10 @@ export function PromptCard({ prompt }: { prompt: PromptWithCategories }) {
         <div className="flex shrink-0 gap-2">
           <QuickEditPromptButton prompt={prompt} />
           <CopyIconButton text={prompt.prompt_content} label={prompt.title} />
+          <ChatWithDifyButton
+            text={prompt.prompt_content}
+            label={prompt.title}
+          />
         </div>
       </div>
 

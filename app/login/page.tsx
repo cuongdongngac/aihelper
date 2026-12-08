@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { KeyRound, LogOut, ShieldAlert } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Mode = "login" | "register";
@@ -56,9 +56,13 @@ function LoginPageInner() {
   const [checking, setChecking] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [forbiddenEmail, setForbiddenEmail] = useState<string | null>(null);
   // true = hệ thống chưa có người dùng nào → hiện tab Đăng ký (tạo admin đầu).
   const [needsSetup, setNeedsSetup] = useState<boolean | null>(null);
+
+  // Trang nội bộ để quay về sau khi đăng nhập (?next=). Chặn open-redirect.
+  const nextParam = searchParams.get("next") ?? "/";
+  const safeNext =
+    nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
 
   // Lỗi OAuth do route /auth/callback chuyển về (?error=...).
   useEffect(() => {
@@ -66,7 +70,8 @@ function LoginPageInner() {
     if (oauthError) setError(oauthError);
   }, [searchParams]);
 
-  // Nếu đã đăng nhập: admin -> /admin, user thường -> thông báo + nút đăng xuất.
+  // Nếu đã đăng nhập: admin -> /admin, user thường -> ?next= (mặc định /).
+  // User thường không bao giờ bị đẩy vào /admin để tránh vòng lặp redirect.
   useEffect(() => {
     async function checkSession() {
       const supabase = createClient();
@@ -83,14 +88,13 @@ function LoginPageInner() {
         .eq("id", user.id)
         .single();
       if (profile?.role === "admin") {
-        router.replace("/admin");
+        router.replace(safeNext.startsWith("/admin") ? safeNext : "/admin");
       } else {
-        setForbiddenEmail(user.email ?? "");
-        setChecking(false);
+        router.replace(safeNext.startsWith("/admin") ? "/" : safeNext);
       }
     }
     checkSession();
-  }, [router]);
+  }, [router, safeNext]);
 
   // Tab Đăng ký chỉ tồn tại khi hệ thống chưa có người dùng nào.
   useEffect(() => {
@@ -159,9 +163,9 @@ function LoginPageInner() {
         .eq("id", user?.id ?? "")
         .single();
       if (profile?.role === "admin") {
-        router.replace("/admin");
+        router.replace(safeNext.startsWith("/admin") ? safeNext : "/admin");
       } else {
-        setForbiddenEmail(user?.email ?? email.trim());
+        router.replace(safeNext.startsWith("/admin") ? "/" : safeNext);
       }
     } catch (err) {
       setError(
@@ -181,7 +185,7 @@ function LoginPageInner() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=/login`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(`/login?next=${encodeURIComponent(safeNext)}`)}`,
         },
       });
       if (error) throw error;
@@ -196,54 +200,10 @@ function LoginPageInner() {
     }
   }
 
-  async function handleLogout() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    setForbiddenEmail(null);
-    setEmail("");
-    setPassword("");
-  }
-
   if (checking) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
         <p className="text-base text-slate-600">Đang kiểm tra đăng nhập…</p>
-      </main>
-    );
-  }
-
-  if (forbiddenEmail) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-          <ShieldAlert
-            className="mx-auto h-12 w-12 text-amber-500"
-            aria-hidden
-          />
-          <h1 className="mt-3 text-xl font-bold text-slate-900">
-            Không có quyền quản trị
-          </h1>
-          <p className="mt-2 text-base text-slate-600">
-            Tài khoản <strong>{forbiddenEmail}</strong> của bạn không có quyền
-            quản trị.
-          </p>
-          <div className="mt-5 flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-sky-600 px-4 py-2 text-base font-semibold text-white hover:bg-sky-700"
-            >
-              <LogOut className="h-5 w-5" aria-hidden />
-              Đăng xuất
-            </button>
-            <a
-              href="/"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 px-4 py-2 text-base font-medium text-slate-700 hover:border-sky-600 hover:text-sky-700"
-            >
-              Về trang công khai
-            </a>
-          </div>
-        </div>
       </main>
     );
   }
@@ -255,8 +215,11 @@ function LoginPageInner() {
       <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <KeyRound className="mx-auto h-10 w-10 text-sky-600" aria-hidden />
         <h1 className="mt-2 text-center text-xl font-bold text-slate-900">
-          Quản trị Cẩm nang AI Y tế
+          Đăng nhập Cẩm nang AI Y tế
         </h1>
+        <p className="mt-1 text-center text-sm text-slate-500">
+          Đăng nhập để chat với Dify ngay từ mỗi câu lệnh mẫu.
+        </p>
 
         {showRegister ? (
           <div className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">

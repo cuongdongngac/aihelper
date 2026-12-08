@@ -53,7 +53,7 @@ function AdminPageInner() {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) {
-        router.replace("/login");
+        router.replace("/login?next=/admin");
         return;
       }
       const { data: profile } = await supabase
@@ -62,7 +62,7 @@ function AdminPageInner() {
         .eq("id", user.id)
         .single();
       if (profile?.role !== "admin") {
-        router.replace("/login");
+        router.replace("/login?next=/admin");
         return;
       }
       setEmail(user.email ?? "");
