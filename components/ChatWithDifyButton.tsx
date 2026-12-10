@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { Bot } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { buildDifyChatUrl, isDifyChatConfigured } from "@/lib/dify";
+import { isDifyUrl, resolveDifyAppUrl } from "@/lib/dify";
 
-// Cache dùng chung giữa mọi thẻ trên trang để không gọi getUser N lần.
+// Cache dùng chung giữa mọi thẻ trên trang.
 let cachedLoggedIn: boolean | null = null;
 let pendingLoginCheck: Promise<boolean> | null = null;
+let cachedTabUrls: Record<string, string> | null = null;
+let pendingTabUrlsFetch: Promise<Record<string, string>> | null = null;
 
 async function fetchLoggedIn(): Promise<boolean> {
   try {
@@ -33,6 +35,37 @@ function getLoggedIn(): Promise<boolean> {
   return pendingLoginCheck;
 }
 
+/** Map tab_id -> dify_app_url (chỉ session đăng nhập mới lấy được). */
+async function fetchTabUrls(): Promise<Record<string, string>> {
+  try {
+    const res = await fetch("/api/dify-urls", { credentials: "same-origin" });
+    if (!res.ok) return {};
+    const body = (await res.json()) as { tabs?: unknown };
+    if (!body.tabs || typeof body.tabs !== "object") return {};
+    const clean: Record<string, string> = {};
+    for (const [id, url] of Object.entries(
+      body.tabs as Record<string, unknown>,
+    )) {
+      if (isDifyUrl(url)) clean[id] = url.trim();
+    }
+    return clean;
+  } catch {
+    return {};
+  }
+}
+
+function getTabUrls(): Promise<Record<string, string>> {
+  if (cachedTabUrls !== null) return Promise.resolve(cachedTabUrls);
+  if (!pendingTabUrlsFetch) {
+    pendingTabUrlsFetch = fetchTabUrls().then((value) => {
+      cachedTabUrls = value;
+      pendingTabUrlsFetch = null;
+      return value;
+    });
+  }
+  return pendingTabUrlsFetch;
+}
+
 async function copyToClipboard(text: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
@@ -48,62 +81,87 @@ async function copyToClipboard(text: string): Promise<void> {
 }
 
 /**
- * Nút "Chat với Dify" đặt cạnh nút sao chép trên mỗi thẻ prompt.
- * Ràng buộc hiển thị: chỉ khi đã đăng nhập (mọi vai trò) VÀ Dify
- * đã được cấu hình qua biến môi trường (NEXT_PUBLIC_DIFY_CHAT_URL).
- * Khách chưa đăng nhập hoặc Dify chưa cấu hình → không render gì.
+ * Nút "Dùng với AI" (icon robot) đặt cạnh nút sao chép trên mỗi thẻ prompt.
+ * Chỉ hiện khi đã đăng nhập (mọi vai trò) VÀ tab của prompt gắn được một
+ * App Dify (URL riêng của tab, hoặc URL mặc định từ biến môi trường).
+ * Khách chưa đăng nhập hoặc không có URL → không render gì.
  *
- * Khi bấm: vừa mở Dify ở tab mới (kèm nội dung prompt theo env),
- * vừa chép prompt vào clipboard để dự phòng khi Dify chưa có prefill.
+ * Khi bấm: chép nội dung prompt vào clipboard, hiện toast 4 giây,
+ * rồi mở App Dify trong tab mới.
  */
 export function ChatWithDifyButton({
   text,
   label,
+  tabId,
 }: {
   text: string;
   label: string;
+  tabId: string;
 }) {
-  const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
+  const [targetUrl, setTargetUrl] = useState<string | null>(null);
+  const [toast, setToast] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    getLoggedIn().then((value) => {
-      if (alive) setLoggedIn(value);
-    });
+    async function resolve() {
+      const loggedIn = await getLoggedIn();
+      if (!loggedIn) {
+        if (alive) setTargetUrl(null);
+        return;
+      }
+      const tabUrls = await getTabUrls();
+      if (alive) setTargetUrl(resolveDifyAppUrl(tabId, tabUrls));
+    }
+    resolve();
     const supabase = createClient();
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(() => {
       cachedLoggedIn = null;
-      getLoggedIn().then((value) => {
-        if (alive) setLoggedIn(value);
-      });
+      cachedTabUrls = null;
+      resolve();
     });
     return () => {
       alive = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [tabId]);
 
-  if (loggedIn !== true || !isDifyChatConfigured()) return null;
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(false), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
-  function handleClick() {
-    const url = buildDifyChatUrl(text);
-    if (!url) return;
+  if (targetUrl === null) return null;
+
+  async function handleClick() {
     // Chép dự phòng (không chặn mở tab nếu clipboard lỗi).
-    void copyToClipboard(text).catch(() => {});
-    window.open(url, "_blank", "noopener,noreferrer");
+    await copyToClipboard(text).catch(() => {});
+    setToast(true);
+    window.open(targetUrl as string, "_blank", "noopener,noreferrer");
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      title={`Chat với Dify: ${label}`}
-      aria-label={`Chat với Dify: ${label}`}
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-teal-600 hover:text-teal-700"
-    >
-      <Bot className="h-5 w-5" aria-hidden />
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={handleClick}
+        title={`Dùng với AI: ${label}`}
+        aria-label={`Dùng với AI: ${label}`}
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-teal-600 hover:text-teal-700"
+      >
+        <Bot className="h-5 w-5" aria-hidden />
+      </button>
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 z-[60] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-left text-base text-teal-900 shadow-lg"
+        >
+          ✅ Đã sao chép câu lệnh! Hãy dán (Ctrl+V) vào ô Prompt Mẫu bên Dify
+          nhé.
+        </div>
+      )}
+    </>
   );
 }

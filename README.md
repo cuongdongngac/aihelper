@@ -25,15 +25,17 @@ Mở [http://localhost:3000](http://localhost:3000) trong trình duyệt.
 3. Chạy `supabase/admin.sql` (tạo bảng `profiles`, trigger gán admin đầu tiên,
    policy ghi cho admin, bucket Storage `samples`).
    Chạy tiếp `supabase/users.sql` (các hàm quản lý người dùng cho admin:
-   xem danh sách, tạo tài khoản, đổi vai trò, xóa tài khoản).
-4. Nạp dữ liệu 1 trong 2 cách (chạy đủ 4 file seed theo thứ tự):
+   xem danh sách, tạo tài khoản, đổi vai trò, xóa tài khoản) và
+   `supabase/add-tab-dify-urls.sql` (bảng `tab_dify_apps`: mỗi tab lớn gắn
+   một App Dify nội bộ cho nút "Dùng với AI").
+4. Nạp dữ liệu 1 trong 2 cách (chạy đủ 3 file seed theo thứ tự):
    - **Cách A (khuyên dùng):** chạy lần lượt `supabase/seed.sql`,
-     `supabase/seed-guideline.sql`, `supabase/seed-clinical.sql`,
-     `supabase/seed-ubnd.sql` trong SQL Editor.
+     `supabase/seed-byt.sql`, `supabase/seed-ubnd.sql` trong SQL Editor.
+     File `seed-byt.sql` tự dọn tàn dư bộ prompt sách Hoa Kỳ cũ (GL, YT lâm
+     sàng) nếu DB đã nạp trước đó.
    - **Cách B:** thêm `SUPABASE_SERVICE_ROLE_KEY` vào `.env.local` rồi chạy
-     `npm run seed`, `npm run seed:guideline`, `npm run seed:clinical`,
-     `npm run seed:ubnd` (mỗi lệnh vừa tái sinh file SQL từ file `prompt*.md`
-     tương ứng vừa nạp thẳng vào DB).
+     `npm run seed`, `npm run seed:byt`, `npm run seed:ubnd` (mỗi lệnh vừa
+     tái sinh file SQL từ file `prompt*.md` tương ứng vừa nạp thẳng vào DB).
 
 ## Tài khoản quản trị
 
@@ -50,23 +52,30 @@ Mở [http://localhost:3000](http://localhost:3000) trong trình duyệt.
   hoặc xóa tài khoản. Tài khoản mới được tự xác thực email, đăng nhập được
   ngay.
 - Tài khoản thường đăng nhập xong quay về trang công khai (`?next=`), và
-  thấy thêm nút **Chat với Dify** (icon robot) cạnh nút sao chép trên mỗi
-  thẻ prompt. Khách chưa đăng nhập không thấy nút này.
+  thấy thêm nút **Dùng với AI** (icon robot) cạnh nút sao chép trên mỗi
+  thẻ prompt. Khách chưa đăng nhập không thấy nút này (link Dify cũng
+  không render ra HTML của khách).
 - Trang `/login` hỗ trợ `?next=` (chỉ cho redirect nội bộ): admin luôn về
   `/admin`, user thường về đúng trang đã bấm Đăng nhập.
 
-## Nút "Chat với Dify" (demo)
+## Nút "Dùng với AI" (App Dify theo tab lớn)
 
-Khai 3 biến môi trường trong `.env.local` (xem `.env.example`):
+Mỗi tab lớn gắn một App Dify nội bộ riêng trong bảng `tab_dify_apps`
+(admin nhập trong `/admin`, thẻ App Dify). Khai biến dự phòng trong
+`.env.local` (xem `.env.example`):
 
-- `NEXT_PUBLIC_DIFY_CHAT_URL` — URL public của Dify chatbot app sau khi
-  Publish. Để trống = ẩn nút.
-- `NEXT_PUBLIC_DIFY_PROMPT_PARAM` — tên tham số query chứa nội dung prompt
-  (mặc định `prefill`, phải khớp bản patch prefill phía `dify/web`).
-- `NEXT_PUBLIC_DIFY_EXTRA_QUERY` — query tĩnh bổ sung (không bắt buộc).
+- `NEXT_PUBLIC_DEFAULT_DIFY_URL` — URL Dify mặc định, dùng khi tab của
+  prompt chưa gắn App riêng. Để trống = ẩn nút.
+  (Tên cũ `NEXT_PUBLIC_DIFY_CHAT_URL` vẫn được chấp nhận.)
 
-Khi bấm nút, web mở Dify ở tab mới kèm nội dung prompt, đồng thời chép
-prompt vào clipboard để dự phòng khi Dify chưa có prefill.
+Luật hiển thị: nút chỉ hiện khi người dùng **đã đăng nhập** và tab của
+prompt gắn được một App (URL riêng của tab, rồi đến URL mặc định). Tab của
+prompt là tab của danh mục đầu tiên (xếp theo `order_index`). Link Dify chỉ
+trả cho session đăng nhập qua API `/api/dify-urls` (khách nhận 401), nên
+không lọt vào HTML của khách.
+
+Khi bấm nút: web chép nội dung prompt vào clipboard, hiện toast 4 giây
+nhắc dán (Ctrl+V) vào ô Prompt Mẫu bên Dify, rồi mở App trong tab mới.
 
 ## Bật đăng nhập Google (Supabase Dashboard)
 
@@ -112,10 +121,9 @@ Lưu ý: trình duyệt chỉ cho cài PWA qua **HTTPS** (hoặc `localhost` lú
 Sau khi đổi icon/manifest, tăng `VERSION` trong `public/sw.js` để xóa cache cũ.
 - `lib/` — Supabase client/server, types, query, chuẩn hóa tiếng Việt.
 - `scripts/seed.mjs` — bóc tách `prompt.md` → `supabase/seed.sql` + seed trực tiếp.
-- `scripts/seed-guideline.mjs`, `scripts/seed-clinical.mjs`,
-  `scripts/seed-ubnd.mjs` — tương tự cho 3 bộ câu lệnh GL, clinical, UB
-  (từ `prompt-guideline-2020.md`, `prompt-clinical-guidelines.md`,
-  `prompt-ubnd-xa.md`).
+- `scripts/seed-byt.mjs`, `scripts/seed-ubnd.mjs` — tương tự cho 2 bộ câu
+  lệnh BYT (văn bản Bộ Y tế, từ `prompt-byt.md`) và UB
+  (từ `prompt-ubnd-xa.md`).
 - `supabase/admin.sql` — policy admin, profiles, trigger, bucket.
 - `components/admin/UserManager.tsx`, `supabase/users.sql` — quản lý người
   dùng (thêm tài khoản admin, đổi vai trò, xóa).

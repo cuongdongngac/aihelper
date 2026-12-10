@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, Download, Sparkles } from "lucide-react";
 import type { PromptWithCategories } from "@/lib/types";
+import { tabOfCategory } from "@/lib/themes";
 import { ChatWithDifyButton } from "./ChatWithDifyButton";
 import { CopyIconButton } from "./CopyIconButton";
 import { GuideAccordion } from "./GuideAccordion";
@@ -8,6 +9,11 @@ import { HighlightPrompt } from "./HighlightPrompt";
 import { QuickEditPromptButton } from "./QuickEditPromptButton";
 
 export function PromptCard({ prompt }: { prompt: PromptWithCategories }) {
+  // Tab của prompt = tab của danh mục đầu tiên (xếp theo order_index).
+  const first = [...prompt.categories].sort(
+    (a, b) => a.order_index - b.order_index,
+  )[0];
+  const tabId = first ? tabOfCategory(first.slug, first.order_index) : "";
   return (
     <article className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       {/* Tiêu đề + nút sửa nhanh (admin) + nút sao chép gọn */}
@@ -21,6 +27,7 @@ export function PromptCard({ prompt }: { prompt: PromptWithCategories }) {
           <ChatWithDifyButton
             text={prompt.prompt_content}
             label={prompt.title}
+            tabId={tabId}
           />
         </div>
       </div>

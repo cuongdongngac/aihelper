@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Bot,
   ChevronDown,
   FolderOpen,
   Home,
@@ -29,6 +30,7 @@ const PUBLIC_LINKS = [
 const ADMIN_LINKS = [
   { href: "/admin?tab=prompts", label: "Kho Prompt", icon: MessagesSquare },
   { href: "/admin?tab=categories", label: "Danh mục", icon: FolderOpen },
+  { href: "/admin?tab=dify", label: "App Dify", icon: Bot },
   { href: "/admin?tab=users", label: "Người dùng", icon: Users },
 ];
 

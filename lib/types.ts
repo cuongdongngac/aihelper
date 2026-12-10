@@ -5,6 +5,16 @@ export type Category = {
   order_index: number;
 };
 
+/**
+ * Một dòng trong bảng tab_dify_apps: link App Dify nội bộ của một tab
+ * lớn. Chỉ trang /admin và API /api/dify-urls (yêu cầu đăng nhập) đọc
+ * bảng này, nên link không lọt vào HTML của khách.
+ */
+export type TabDifyApp = {
+  tab_id: string;
+  dify_app_url: string | null;
+};
+
 export type Prompt = {
   id: string;
   title: string;

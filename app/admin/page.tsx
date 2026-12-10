@@ -2,16 +2,22 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ExternalLink, FolderOpen, LogOut, MessagesSquare, Users } from "lucide-react";
+import { Bot, ExternalLink, FolderOpen, LogOut, MessagesSquare, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { CategoryManager } from "@/components/admin/CategoryManager";
 import { PromptManager } from "@/components/admin/PromptManager";
+import { TabDifyManager } from "@/components/admin/TabDifyManager";
 import { UserManager } from "@/components/admin/UserManager";
 
-type Tab = "prompts" | "categories" | "users";
+type Tab = "prompts" | "categories" | "dify" | "users";
 
 function isTab(value: string | null): value is Tab {
-  return value === "prompts" || value === "categories" || value === "users";
+  return (
+    value === "prompts" ||
+    value === "categories" ||
+    value === "dify" ||
+    value === "users"
+  );
 }
 
 export default function AdminPage() {
@@ -35,7 +41,7 @@ function AdminPageInner() {
   const [email, setEmail] = useState("");
   const [tab, setTab] = useState<Tab>("prompts");
 
-  // Cho phép menu trỏ thẳng từng thẻ qua /admin?tab=prompts|categories|users.
+  // Cho phép menu trỏ thẳng từng thẻ qua /admin?tab=prompts|categories|dify|users.
   useEffect(() => {
     const t = searchParams.get("tab");
     if (isTab(t)) setTab(t);
@@ -118,7 +124,7 @@ function AdminPageInner() {
       </header>
 
       <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6">
-        <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+        <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:grid-cols-4">
           <button
             type="button"
             onClick={() => changeTab("prompts")}
@@ -145,6 +151,18 @@ function AdminPageInner() {
           </button>
           <button
             type="button"
+            onClick={() => changeTab("dify")}
+            className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg text-base font-semibold ${
+              tab === "dify"
+                ? "bg-sky-600 text-white"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <Bot className="h-5 w-5" aria-hidden />
+            App Dify
+          </button>
+          <button
+            type="button"
             onClick={() => changeTab("users")}
             className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg text-base font-semibold ${
               tab === "users"
@@ -161,6 +179,8 @@ function AdminPageInner() {
           <PromptManager />
         ) : tab === "categories" ? (
           <CategoryManager />
+        ) : tab === "dify" ? (
+          <TabDifyManager />
         ) : (
           <UserManager />
         )}
