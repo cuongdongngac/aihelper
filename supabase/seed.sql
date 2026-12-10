@@ -11,21 +11,21 @@ DELETE FROM public.prompts WHERE title = 'Giải thích kết quả xét nghiệ
 DELETE FROM public.categories WHERE slug IN ('kham-tu-van', 'bao-cao-thong-ke', 'truyen-thong-gdsk');
 
 -- 2. Danh mục (13 nhóm)
-INSERT INTO public.categories (name, slug, order_index) VALUES
-  ('Tra cứu, tóm tắt và tự học chuyên môn', 'tra-cuu-tu-hoc-chuyen-mon', 1),
-  ('Giải thích cho người dân hiểu', 'giai-thich-cho-nguoi-dan', 2),
-  ('Truyền thông giáo dục sức khỏe', 'truyen-thong-giao-duc-suc-khoe', 3),
-  ('Tiêm chủng mở rộng', 'tiem-chung-mo-rong', 4),
-  ('Chăm sóc bà mẹ và trẻ em', 'cham-soc-ba-me-tre-em', 5),
-  ('Quản lý bệnh mãn tính (tăng huyết áp, đái tháo đường)', 'quan-ly-benh-man-tinh', 6),
-  ('Sức khỏe tâm thần và lối sống lành mạnh', 'suc-khoe-tam-than-loi-song', 7),
-  ('Sơ cứu và phòng chống tai nạn thương tích', 'so-cuu-tai-nan-thuong-tich', 8),
-  ('Phòng chống dịch và vệ sinh môi trường', 'phong-chong-dich-ve-sinh-moi-truong', 9),
-  ('Khám chữa bệnh và BHYT tại trạm', 'kham-chua-benh-bhyt', 10),
-  ('Y tế trường học', 'y-te-truong-hoc', 11),
-  ('Sổ sách, số liệu và báo cáo', 'so-sach-so-lieu-bao-cao', 12),
-  ('Hành chính, họp hành và nhân sự trạm', 'hanh-chinh-nhan-su-tram', 13)
-ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, order_index = EXCLUDED.order_index;
+INSERT INTO public.categories (name, slug, order_index, tab) VALUES
+  ('Tra cứu, tóm tắt và tự học chuyên môn', 'tra-cuu-tu-hoc-chuyen-mon', 1, 'tram'),
+  ('Giải thích cho người dân hiểu', 'giai-thich-cho-nguoi-dan', 2, 'tram'),
+  ('Truyền thông giáo dục sức khỏe', 'truyen-thong-giao-duc-suc-khoe', 3, 'tram'),
+  ('Tiêm chủng mở rộng', 'tiem-chung-mo-rong', 4, 'tram'),
+  ('Chăm sóc bà mẹ và trẻ em', 'cham-soc-ba-me-tre-em', 5, 'tram'),
+  ('Quản lý bệnh mãn tính (tăng huyết áp, đái tháo đường)', 'quan-ly-benh-man-tinh', 6, 'tram'),
+  ('Sức khỏe tâm thần và lối sống lành mạnh', 'suc-khoe-tam-than-loi-song', 7, 'tram'),
+  ('Sơ cứu và phòng chống tai nạn thương tích', 'so-cuu-tai-nan-thuong-tich', 8, 'tram'),
+  ('Phòng chống dịch và vệ sinh môi trường', 'phong-chong-dich-ve-sinh-moi-truong', 9, 'tram'),
+  ('Khám chữa bệnh và BHYT tại trạm', 'kham-chua-benh-bhyt', 10, 'tram'),
+  ('Y tế trường học', 'y-te-truong-hoc', 11, 'tram'),
+  ('Sổ sách, số liệu và báo cáo', 'so-sach-so-lieu-bao-cao', 12, 'tram'),
+  ('Hành chính, họp hành và nhân sự trạm', 'hanh-chinh-nhan-su-tram', 13, 'tram')
+ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, order_index = EXCLUDED.order_index, tab = EXCLUDED.tab;
 
 -- 3. Prompts (128 câu lệnh)
 INSERT INTO public.prompts (title, prompt_content, guide_text, required_docs, recommended_ai, is_published, order_index) VALUES

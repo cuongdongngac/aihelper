@@ -1,7 +1,7 @@
 /**
  * Nút "Dùng với AI" (mở App Dify nội bộ của từng tab lớn).
  *
- * Mỗi tab (tram / chuyen-mon / ubnd-xa) gắn một App Dify riêng trong
+ * Mỗi tab (tram / chuyen-mon / ubnd-xa / doi-chieu) gắn một App Dify riêng trong
  * bảng `tab_dify_apps` (admin nhập trong /admin, thẻ App Dify). Link
  * chỉ trả cho người đã đăng nhập qua API /api/dify-urls, nên khách
  * không bao giờ thấy link trong mã nguồn HTML.

@@ -13,15 +13,15 @@ DELETE FROM public.prompt_categories WHERE prompt_id IN (SELECT id FROM public.p
 DELETE FROM public.prompts WHERE title LIKE 'UB.%' AND order_index BETWEEN 261 AND 278;
 
 -- 2. Danh mục (7 nhóm mới, order 37-43)
-INSERT INTO public.categories (name, slug, order_index) VALUES
-  ('Trợ giúp xã hội, hưu trí xã hội và mai táng phí', 'tro-giup-xa-hoi-huu-tri', 37),
-  ('Người khuyết tật, người cao tuổi và trẻ em', 'khuyet-tat-nct-tre-em', 38),
-  ('Phòng chống tệ nạn xã hội', 'phong-chong-te-nan-xa-hoi', 39),
-  ('An toàn thực phẩm, dược và thiết bị y tế', 'attp-duoc-thiet-bi-y-te', 40),
-  ('Bảo hiểm y tế', 'bao-hiem-y-te', 41),
-  ('Y tế dự phòng, phòng chống dịch và quản lý Trạm Y tế', 'y-te-du-phong-chong-dich-tram-y-te', 42),
-  ('Tiếp nhận, triển khai và góp ý văn bản cấp trên', 'tiep-nhan-trien-khai-van-ban', 43)
-ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, order_index = EXCLUDED.order_index;
+INSERT INTO public.categories (name, slug, order_index, tab) VALUES
+  ('Trợ giúp xã hội, hưu trí xã hội và mai táng phí', 'tro-giup-xa-hoi-huu-tri', 37, 'doi-chieu'),
+  ('Người khuyết tật, người cao tuổi và trẻ em', 'khuyet-tat-nct-tre-em', 38, 'ubnd-xa'),
+  ('Phòng chống tệ nạn xã hội', 'phong-chong-te-nan-xa-hoi', 39, 'ubnd-xa'),
+  ('An toàn thực phẩm, dược và thiết bị y tế', 'attp-duoc-thiet-bi-y-te', 40, 'ubnd-xa'),
+  ('Bảo hiểm y tế', 'bao-hiem-y-te', 41, 'ubnd-xa'),
+  ('Y tế dự phòng, phòng chống dịch và quản lý Trạm Y tế', 'y-te-du-phong-chong-dich-tram-y-te', 42, 'ubnd-xa'),
+  ('Tiếp nhận, triển khai và góp ý văn bản cấp trên', 'tiep-nhan-trien-khai-van-ban', 43, 'doi-chieu')
+ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, order_index = EXCLUDED.order_index, tab = EXCLUDED.tab;
 
 -- 3. Prompts (18 câu lệnh, order_index 261-278)
 INSERT INTO public.prompts (title, prompt_content, guide_text, required_docs, recommended_ai, is_published, order_index) VALUES

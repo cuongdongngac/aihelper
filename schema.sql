@@ -4,6 +4,7 @@ CREATE TABLE public.categories (
   name TEXT NOT NULL,
   slug TEXT NOT NULL UNIQUE,
   order_index INT DEFAULT 0,
+  tab TEXT,
   created_at TIMESTAMPTZ DEFAULT now()
 );
 

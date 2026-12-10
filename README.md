@@ -29,7 +29,10 @@ Mở [http://localhost:3000](http://localhost:3000) trong trình duyệt.
    `supabase/add-tab-dify-urls.sql` (bảng `tab_dify_apps`: mỗi tab lớn gắn
    một App Dify nội bộ cho nút "Dùng với AI") và
    `supabase/add-category-tab.sql` (cột `tab` của `categories`: tab lớn
-   chứa danh mục, tự điền theo số thứ tự cũ cho dữ liệu đã có).
+   chứa danh mục, tự điền theo số thứ tự cũ cho dữ liệu đã có) và
+   `supabase/add-doi-chieu-tab.sql` (tab thứ 4 Đối chiếu hồ sơ, văn bản:
+   dòng App Dify, nới CHECK, chuyển 2 nhóm trợ giúp xã hội và văn bản
+   đến sang tab mới).
 4. Nạp dữ liệu 1 trong 2 cách (chạy đủ 3 file seed theo thứ tự):
    - **Cách A (khuyên dùng):** chạy lần lượt `supabase/seed.sql`,
      `supabase/seed-byt.sql`, `supabase/seed-ubnd.sql` trong SQL Editor.

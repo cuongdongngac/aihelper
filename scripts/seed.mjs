@@ -42,6 +42,10 @@ const ATTACH_KEYWORDS = [
 const norm = (s) =>
   (s ?? "").replace(/\s+/g, " ").trim();
 
+// Tab lớn theo order (gương luật tabOf trong lib/themes.ts).
+const tabForOrder = (order) =>
+  order <= 13 ? "tram" : order >= 37 ? "ubnd-xa" : "chuyen-mon";
+
 // Bỏ escape markdown \[ \] -> [ ] để hiển thị và highlight đúng.
 const unescape = (s) => norm(s).replace(/\\([[\]])/g, "$1");
 
@@ -140,9 +144,9 @@ function buildSeedSql(prompts) {
   lines.push("DELETE FROM public.categories WHERE slug IN ('kham-tu-van', 'bao-cao-thong-ke', 'truyen-thong-gdsk');");
   lines.push("");
   lines.push("-- 2. Danh mục (13 nhóm)");
-  lines.push("INSERT INTO public.categories (name, slug, order_index) VALUES");
-  lines.push(GROUPS.map((g) => `  (${sqlStr(g.name)}, ${sqlStr(g.slug)}, ${g.order})`).join(",\n"));
-  lines.push("ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, order_index = EXCLUDED.order_index;");
+  lines.push("INSERT INTO public.categories (name, slug, order_index, tab) VALUES");
+  lines.push(GROUPS.map((g) => `  (${sqlStr(g.name)}, ${sqlStr(g.slug)}, ${g.order}, '${tabForOrder(g.order)}')`).join(",\n"));
+  lines.push("ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, order_index = EXCLUDED.order_index, tab = EXCLUDED.tab;");
   lines.push("");
   lines.push("-- 3. Prompts (128 câu lệnh)");
   lines.push("INSERT INTO public.prompts (title, prompt_content, guide_text, required_docs, recommended_ai, is_published, order_index) VALUES");
@@ -209,7 +213,7 @@ async function seedDirect(prompts, env) {
   // Danh mục (upsert theo slug).
   await api("categories?on_conflict=slug", {
     method: "POST",
-    body: JSON.stringify(GROUPS.map((g) => ({ name: g.name, slug: g.slug, order_index: g.order }))),
+    body: JSON.stringify(GROUPS.map((g) => ({ name: g.name, slug: g.slug, order_index: g.order, tab: tabForOrder(g.order) }))),
   });
   const cats = await api("categories?select=id,slug");
   const catBySlug = new Map(cats.map((c) => [c.slug, c.id]));

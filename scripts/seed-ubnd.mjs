@@ -26,14 +26,15 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SQL_ONLY = process.argv.includes("--sql-only");
 
 // fileNo: so nhom trong file md (1-7). order: order_index trong DB (37-43).
+// tab: gán rõ khi nhóm không theo luật order (nhóm 1 + 7 sang tab doi-chieu).
 const GROUPS = [
-  { fileNo: 1, order: 37, name: "Trợ giúp xã hội, hưu trí xã hội và mai táng phí", slug: "tro-giup-xa-hoi-huu-tri" },
+  { fileNo: 1, order: 37, name: "Trợ giúp xã hội, hưu trí xã hội và mai táng phí", slug: "tro-giup-xa-hoi-huu-tri", tab: "doi-chieu" },
   { fileNo: 2, order: 38, name: "Người khuyết tật, người cao tuổi và trẻ em", slug: "khuyet-tat-nct-tre-em" },
   { fileNo: 3, order: 39, name: "Phòng chống tệ nạn xã hội", slug: "phong-chong-te-nan-xa-hoi" },
   { fileNo: 4, order: 40, name: "An toàn thực phẩm, dược và thiết bị y tế", slug: "attp-duoc-thiet-bi-y-te" },
   { fileNo: 5, order: 41, name: "Bảo hiểm y tế", slug: "bao-hiem-y-te" },
   { fileNo: 6, order: 42, name: "Y tế dự phòng, phòng chống dịch và quản lý Trạm Y tế", slug: "y-te-du-phong-chong-dich-tram-y-te" },
-  { fileNo: 7, order: 43, name: "Tiếp nhận, triển khai và góp ý văn bản cấp trên", slug: "tiep-nhan-trien-khai-van-ban" },
+  { fileNo: 7, order: 43, name: "Tiếp nhận, triển khai và góp ý văn bản cấp trên", slug: "tiep-nhan-trien-khai-van-ban", tab: "doi-chieu" },
 ];
 
 const ORDER_OFFSET = 260; // UB.1 -> 261, UB.18 -> 278
@@ -51,6 +52,12 @@ const ATTACH_KEYWORDS = [
 
 const norm = (s) =>
   (s ?? "").replace(/\s+/g, " ").trim();
+
+// Tab lớn theo order (gương luật tabOf trong lib/themes.ts).
+const tabForOrder = (order) =>
+  order <= 13 ? "tram" : order >= 37 ? "ubnd-xa" : "chuyen-mon";
+// Tab của nhóm: ưu tiên gán rõ, thiếu thì suy theo order.
+const tabForGroup = (g) => g.tab ?? tabForOrder(g.order);
 
 // Bo escape markdown \[ \] -> [ ] de hien thi va highlight dung.
 const unescape = (s) => norm(s).replace(/\\([[\]])/g, "$1");
@@ -161,9 +168,9 @@ function buildSeedSql(prompts) {
   lines.push(`DELETE FROM public.prompts WHERE title LIKE '${PREFIX}.%' AND order_index BETWEEN ${ORDER_MIN} AND ${ORDER_MAX};`);
   lines.push("");
   lines.push("-- 2. Danh mục (7 nhóm mới, order 37-43)");
-  lines.push("INSERT INTO public.categories (name, slug, order_index) VALUES");
-  lines.push(GROUPS.map((g) => `  (${sqlStr(g.name)}, ${sqlStr(g.slug)}, ${g.order})`).join(",\n"));
-  lines.push("ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, order_index = EXCLUDED.order_index;");
+  lines.push("INSERT INTO public.categories (name, slug, order_index, tab) VALUES");
+  lines.push(GROUPS.map((g) => `  (${sqlStr(g.name)}, ${sqlStr(g.slug)}, ${g.order}, '${tabForGroup(g)}')`).join(",\n"));
+  lines.push("ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, order_index = EXCLUDED.order_index, tab = EXCLUDED.tab;");
   lines.push("");
   lines.push("-- 3. Prompts (18 câu lệnh, order_index 261-278)");
   lines.push("INSERT INTO public.prompts (title, prompt_content, guide_text, required_docs, recommended_ai, is_published, order_index) VALUES");
@@ -234,7 +241,7 @@ async function seedDirect(prompts, env) {
   // Danh muc (upsert theo slug).
   await api("categories?on_conflict=slug", {
     method: "POST",
-    body: JSON.stringify(GROUPS.map((g) => ({ name: g.name, slug: g.slug, order_index: g.order }))),
+    body: JSON.stringify(GROUPS.map((g) => ({ name: g.name, slug: g.slug, order_index: g.order, tab: tabForGroup(g) }))),
   });
   const cats = await api("categories?select=id,slug");
   const catBySlug = new Map(cats.map((c) => [c.slug, c.id]));

@@ -4,7 +4,9 @@ import {
   Baby,
   BookOpen,
   Building2,
+  ClipboardCheck,
   ClipboardList,
+  FileCheck2,
   FileText,
   FolderOpen,
   HeartPulse,
@@ -17,7 +19,7 @@ import {
 import type { CategoryWithCount } from "@/lib/types";
 
 /**
- * Cấu hình trình bày: 3 tab + 9 chủ đề gom các danh mục trong DB.
+ * Cấu hình trình bày: 4 tab + 10 chủ đề gom các danh mục trong DB.
  *
  * - Tab của mỗi danh mục đọc từ cột `tab` trong DB (admin gán trong
  *   /admin, thẻ Danh mục). Thiếu hoặc lạ thì suy theo ranh giới
@@ -28,7 +30,7 @@ import type { CategoryWithCount } from "@/lib/types";
  *   đúng tab của nó.
  */
 
-export type TabId = "tram" | "chuyen-mon" | "ubnd-xa";
+export type TabId = "tram" | "chuyen-mon" | "ubnd-xa" | "doi-chieu";
 
 export type TabInfo = {
   id: TabId;
@@ -61,8 +63,14 @@ export const TABS: TabInfo[] = [
   {
     id: "ubnd-xa",
     name: "Tham mưu UBND xã",
-    description: "Trợ giúp xã hội, BHYT, ATTP, y tế dự phòng, văn bản",
+    description: "BHYT, ATTP, y tế dự phòng, chính sách xã hội",
     icon: Landmark,
+  },
+  {
+    id: "doi-chieu",
+    name: "Đối chiếu hồ sơ, văn bản",
+    description: "Tải hồ sơ, văn bản lên để đối chiếu với quy định",
+    icon: FileCheck2,
   },
 ];
 
@@ -90,7 +98,12 @@ type CategoryLike = {
  * backfill trong migration và luật của các seed script).
  */
 export function resolveCategoryTab(c: CategoryLike): TabId {
-  if (c.tab === "tram" || c.tab === "chuyen-mon" || c.tab === "ubnd-xa") {
+  if (
+    c.tab === "tram" ||
+    c.tab === "chuyen-mon" ||
+    c.tab === "ubnd-xa" ||
+    c.tab === "doi-chieu"
+  ) {
     return c.tab;
   }
   return tabOf(c.order_index);
@@ -195,21 +208,27 @@ export const THEMES: Theme[] = [
       "byt-4128-vtn-nam-hoc-tre-em-bao-hanh",
     ],
   },
-  // ---- Tab tham mưu UBND xã (order 37+) ----
+  // ---- Tab tham mưu UBND xã ----
   {
     id: "tham-muu-chinh-sach",
     tab: "ubnd-xa",
     name: "Tham mưu chính sách & quản lý nhà nước",
     icon: ScrollText,
     slugs: [
-      "tro-giup-xa-hoi-huu-tri",
       "khuyet-tat-nct-tre-em",
       "phong-chong-te-nan-xa-hoi",
       "attp-duoc-thiet-bi-y-te",
       "bao-hiem-y-te",
       "y-te-du-phong-chong-dich-tram-y-te",
-      "tiep-nhan-trien-khai-van-ban",
     ],
+  },
+  // ---- Tab đối chiếu hồ sơ, văn bản ----
+  {
+    id: "doi-chieu-ho-so-van-ban",
+    tab: "doi-chieu",
+    name: "Thẩm định hồ sơ & xử lý văn bản đến",
+    icon: ClipboardCheck,
+    slugs: ["tro-giup-xa-hoi-huu-tri", "tiep-nhan-trien-khai-van-ban"],
   },
 ];
 

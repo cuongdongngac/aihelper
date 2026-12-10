@@ -3,7 +3,7 @@ export type Category = {
   name: string;
   slug: string;
   order_index: number;
-  /** Tab lớn chứa danh mục ('tram' | 'chuyen-mon' | 'ubnd-xa'). */
+  /** Tab lớn chứa danh mục ('tram' | 'chuyen-mon' | 'ubnd-xa' | 'doi-chieu'). */
   tab: string | null;
 };
 

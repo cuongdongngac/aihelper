@@ -9,6 +9,7 @@ const emptyUrls: Record<TabId, string> = {
   tram: "",
   "chuyen-mon": "",
   "ubnd-xa": "",
+  "doi-chieu": "",
 };
 
 /** Gợi ý chạy migration khi lỗi do thiếu bảng tab_dify_apps. */
@@ -41,7 +42,7 @@ export function TabDifyManager() {
           .from("tab_dify_apps")
           .select("tab_id, dify_app_url");
         if (error) throw error;
-        const next = { ...emptyUrls };
+        const next: Record<TabId, string> = { ...emptyUrls };
         for (const row of (data ?? []) as TabDifyApp[]) {
           if (row.tab_id in next) {
             next[row.tab_id as TabId] = row.dify_app_url ?? "";
