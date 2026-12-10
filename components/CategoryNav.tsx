@@ -86,7 +86,11 @@ export function CategoryNav({ categories, activeSlug }: Props) {
 
       {/* Điện thoại / máy tính bảng: chọn tab + dãy pill */}
       <div className="lg:hidden">
-        <div className="flex gap-2" role="tablist" aria-label="Chọn mảng công việc">
+        <div
+          className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1"
+          role="tablist"
+          aria-label="Chọn mảng công việc"
+        >
           {groups.map((g) => {
             const selected = g.tab.id === mobileTab;
             return (
@@ -96,7 +100,7 @@ export function CategoryNav({ categories, activeSlug }: Props) {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setMobileTab(g.tab.id)}
-                className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-base font-semibold transition-colors ${
+                className={`flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl px-3 py-2 text-base font-semibold transition-colors ${
                   selected
                     ? "bg-teal-600 text-white"
                     : "border border-slate-300 bg-white text-slate-700"
