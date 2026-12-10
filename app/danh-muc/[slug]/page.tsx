@@ -39,7 +39,7 @@ export default async function CategoryPage({ params }: Props) {
   if (!result.category) notFound();
 
   const { category, prompts } = result;
-  const theme = themeOf(category.slug, category.order_index);
+  const theme = themeOf(category);
   const tab = tabInfo(theme.tab);
 
   return (

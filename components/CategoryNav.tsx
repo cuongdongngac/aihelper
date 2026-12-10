@@ -20,7 +20,7 @@ export function CategoryNav({ categories, activeSlug }: Props) {
   const activeCategory = categories.find((c) => c.slug === activeSlug);
   const [mobileTab, setMobileTab] = useState<TabId>(
     activeCategory
-      ? tabOfCategory(activeCategory.slug, activeCategory.order_index)
+      ? tabOfCategory(activeCategory)
       : "tram",
   );
   const mobileGroup =

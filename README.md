@@ -27,7 +27,9 @@ Mở [http://localhost:3000](http://localhost:3000) trong trình duyệt.
    Chạy tiếp `supabase/users.sql` (các hàm quản lý người dùng cho admin:
    xem danh sách, tạo tài khoản, đổi vai trò, xóa tài khoản) và
    `supabase/add-tab-dify-urls.sql` (bảng `tab_dify_apps`: mỗi tab lớn gắn
-   một App Dify nội bộ cho nút "Dùng với AI").
+   một App Dify nội bộ cho nút "Dùng với AI") và
+   `supabase/add-category-tab.sql` (cột `tab` của `categories`: tab lớn
+   chứa danh mục, tự điền theo số thứ tự cũ cho dữ liệu đã có).
 4. Nạp dữ liệu 1 trong 2 cách (chạy đủ 3 file seed theo thứ tự):
    - **Cách A (khuyên dùng):** chạy lần lượt `supabase/seed.sql`,
      `supabase/seed-byt.sql`, `supabase/seed-ubnd.sql` trong SQL Editor.
@@ -45,8 +47,9 @@ Mở [http://localhost:3000](http://localhost:3000) trong trình duyệt.
   khoản thứ hai trở đi không thể tự đăng ký email nữa.
 - Nút **Đăng nhập bằng Google** luôn hiện. Tài khoản Google đăng nhập lần
   đầu cũng tạo hồ sơ qua trigger (tài khoản đầu tiên vẫn thành admin).
-- Đăng nhập bằng tài khoản admin sẽ vào `/admin`: quản lý Danh mục, thêm/sửa
-  prompt, gạt xuất bản, tải file mẫu lên bucket `samples`.
+- Đăng nhập bằng tài khoản admin sẽ vào `/admin`: quản lý Danh mục (kèm
+  chọn Tab lớn chứa danh mục), thêm/sửa prompt, gạt xuất bản, tải file
+  mẫu lên bucket `samples`.
 - Tab **Người dùng** trong `/admin`: thêm tài khoản cho chuyên gia y tế
   (chọn vai trò Quản trị viên để họ hiệu chỉnh kho câu lệnh), đổi vai trò
   hoặc xóa tài khoản. Tài khoản mới được tự xác thực email, đăng nhập được

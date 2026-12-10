@@ -1,16 +1,16 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Activity,
   Baby,
   BookOpen,
-  Brain,
   Building2,
   ClipboardList,
+  FileText,
   FolderOpen,
   HeartPulse,
   Landmark,
   Microscope,
   ScrollText,
-  Search,
   ShieldCheck,
   Stethoscope,
 } from "lucide-react";
@@ -19,11 +19,13 @@ import type { CategoryWithCount } from "@/lib/types";
 /**
  * Cấu hình trình bày: 3 tab + 9 chủ đề gom các danh mục trong DB.
  *
- * KHÔNG cần sửa DB:
- * - Tab chia theo ranh giới order_index có sẵn: <= TAB_BOUNDARY là việc trạm,
- *   >= UBND_MIN_ORDER là tham mưu UBND xã, còn lại là tra cứu chuyên môn.
- * - Chủ đề là danh sách slug tĩnh. Danh mục mới do admin thêm (chưa có trong
- *   danh sách) tự rơi vào nhóm "Chủ đề khác" của đúng tab theo order_index.
+ * - Tab của mỗi danh mục đọc từ cột `tab` trong DB (admin gán trong
+ *   /admin, thẻ Danh mục). Thiếu hoặc lạ thì suy theo ranh giới
+ *   order_index: <= TAB_BOUNDARY là việc trạm, >= UBND_MIN_ORDER là
+ *   tham mưu UBND xã, còn lại là tra cứu chuyên môn.
+ * - Chủ đề là danh sách slug tĩnh. Danh mục có slug chưa liệt kê (hoặc
+ *   admin vừa chuyển sang tab khác) tự rơi vào nhóm "Chủ đề khác" của
+ *   đúng tab của nó.
  */
 
 export type TabId = "tram" | "chuyen-mon" | "ubnd-xa";
@@ -53,7 +55,7 @@ export const TABS: TabInfo[] = [
   {
     id: "chuyen-mon",
     name: "Tra cứu chuyên môn",
-    description: "Tầm soát, dự phòng, bệnh lý theo hướng dẫn thực hành",
+    description: "Văn bản Bộ Y tế: TT 43/2025, QĐ 5904, QĐ 2919, QĐ 4128",
     icon: Microscope,
   },
   {
@@ -74,6 +76,24 @@ export function tabOf(orderIndex: number): TabId {
   if (orderIndex <= TAB_BOUNDARY) return "tram";
   if (orderIndex >= UBND_MIN_ORDER) return "ubnd-xa";
   return "chuyen-mon";
+}
+
+type CategoryLike = {
+  tab?: string | null;
+  slug: string;
+  order_index: number;
+};
+
+/**
+ * Tab của một danh mục: ưu tiên cột `tab` trong DB (admin gán);
+ * thiếu hoặc lạ thì suy theo order_index (luật cũ, cũng là luật
+ * backfill trong migration và luật của các seed script).
+ */
+export function resolveCategoryTab(c: CategoryLike): TabId {
+  if (c.tab === "tram" || c.tab === "chuyen-mon" || c.tab === "ubnd-xa") {
+    return c.tab;
+  }
+  return tabOf(c.order_index);
 }
 
 export function tabInfo(id: TabId): TabInfo {
@@ -116,65 +136,63 @@ export const THEMES: Theme[] = [
     icon: ClipboardList,
     slugs: ["so-sach-so-lieu-bao-cao", "hanh-chinh-nhan-su-tram"],
   },
-  // ---- Tab tra cứu chuyên môn (order 14+) ----
+  // ---- Tab tra cứu chuyên môn (order 14–31, văn bản Bộ Y tế) ----
   {
-    id: "tam-soat",
+    id: "to-chuc-tyt",
     tab: "chuyen-mon",
-    name: "Tầm soát & sàng lọc",
-    icon: Search,
+    name: "Tổ chức & chức năng Trạm Y tế (TT 43/2025)",
+    icon: FileText,
     slugs: [
-      "sang-loc-nguoi-lon",
-      "tam-soat-tim-mach-noi-tiet",
-      "tam-soat-ung-thu-tieu-hoa-da-lieu",
-      "tam-soat-sinh-duc-quan-the-dac-biet",
+      "byt-tt43-to-chuc-chuc-nang-tyt",
+      "byt-tt43-chuyen-tiep-bhyt-chuyen-mon",
     ],
   },
   {
-    id: "du-phong",
+    id: "tha-dtd",
     tab: "chuyen-mon",
-    name: "Dự phòng & vaccine",
-    icon: ShieldCheck,
+    name: "Tăng huyết áp & Đái tháo đường (QĐ 5904/2019)",
+    icon: Activity,
     slugs: [
-      "du-phong-vaccine",
-      "du-phong-tim-mach-dot-quy-huyet-khoi",
-      "du-phong-nhiem-trung-san-lao-khoa",
+      "byt-5904-chan-doan-phan-tang-tha",
+      "byt-5904-dieu-tri-tu-van-tha",
+      "byt-5904-chan-doan-chuyen-tuyen-dtd",
+      "byt-5904-dieu-tri-dmmm-dtd",
     ],
   },
   {
-    id: "benh-noi-khoa",
+    id: "cap-cuu-trieu-chung",
     tab: "chuyen-mon",
-    name: "Bệnh nội khoa & nhiễm trùng",
+    name: "Cấp cứu & triệu chứng thường gặp (QĐ 2919/2014)",
     icon: Stethoscope,
     slugs: [
-      "quan-ly-benh-nguoi-lon",
-      "truyen-nhiem-hiv-lao",
-      "dieu-tri-tha-tim-mach-noi-khoa",
-      "quan-ly-dai-thao-duong-noi-tiet",
-      "quan-ly-ho-hap-tai-mui-hong",
-      "quan-ly-tieu-hoa-gan-mat-viem-gan",
-      "quan-ly-co-xuong-khop-da-lieu-dau",
-      "nhiem-khuan-ngoai-tru-sti",
+      "byt-2919-vo-khuan-cap-cuu-ban-dau",
+      "byt-2919-hen-cap-trieu-chung-thuong-gap",
     ],
   },
   {
-    id: "tam-than",
+    id: "skss-tuyen-xa",
     tab: "chuyen-mon",
-    name: "Tâm thần & hành vi",
-    icon: Brain,
-    slugs: ["tam-than-nghien-chat", "tam-than-hanh-vi-lao-khoa-chuyen-sau"],
-  },
-  {
-    id: "me-tre-cao-tuoi",
-    tab: "chuyen-mon",
-    name: "Mẹ, trẻ em & người cao tuổi",
+    name: "SKSS tuyến xã (QĐ 2919/2014)",
     icon: Baby,
     slugs: [
-      "me-tre-so-sinh",
-      "nguoi-cao-tuoi",
-      "suc-khoe-phu-nu-khhgd-sau-ung-thu",
-      "tien-thu-thai-quan-ly-tien-san",
-      "benh-noi-khoa-bien-chung-thai-ky",
-      "chuyen-da-cap-cuu-san-hau-san",
+      "byt-2919-thai-chuyen-da-sau-sinh",
+      "byt-2919-cap-cuu-san-khoa-so-sinh",
+      "byt-2919-phu-khoa-khhgd-pha-thai",
+    ],
+  },
+  {
+    id: "skss-quoc-gia",
+    tab: "chuyen-mon",
+    name: "SKSS hướng dẫn quốc gia (QĐ 4128/2016)",
+    icon: ShieldCheck,
+    slugs: [
+      "byt-4128-quy-dinh-chung-lam-me-an-toan",
+      "byt-4128-cap-cuu-san-benh-noi-khoa-thai-ky",
+      "byt-4128-phu-khoa-sang-loc",
+      "byt-4128-cham-soc-benh-ly-so-sinh",
+      "byt-4128-ke-hoach-hoa-gia-dinh",
+      "byt-4128-nkdss-sti-pha-thai-an-toan",
+      "byt-4128-vtn-nam-hoc-tre-em-bao-hanh",
     ],
   },
   // ---- Tab tham mưu UBND xã (order 37+) ----
@@ -211,8 +229,12 @@ function fallbackTheme(tab: TabId): Theme {
 }
 
 /** Chủ đề của một danh mục (luôn có kết quả nhờ nhóm dự phòng). */
-export function themeOf(slug: string, orderIndex: number): Theme {
-  return themeBySlug.get(slug) ?? fallbackTheme(tabOf(orderIndex));
+export function themeOf(c: CategoryLike): Theme {
+  const tab = resolveCategoryTab(c);
+  const bySlug = themeBySlug.get(c.slug);
+  // Slug chỉ giữ chủ đề cũ khi chủ đề đó cùng tab; admin chuyển tab
+  // thì danh mục rơi vào nhóm "Chủ đề khác" của tab mới.
+  return bySlug && bySlug.tab === tab ? bySlug : fallbackTheme(tab);
 }
 
 export type ThemeGroup = {
@@ -232,7 +254,7 @@ export type TabGroup = {
 export function groupByTheme(categories: CategoryWithCount[]): TabGroup[] {
   const buckets = new Map<string, CategoryWithCount[]>();
   for (const c of categories) {
-    const theme = themeOf(c.slug, c.order_index);
+    const theme = themeOf(c);
     const list = buckets.get(theme.id) ?? [];
     list.push(c);
     buckets.set(theme.id, list);
@@ -266,6 +288,6 @@ export function groupByTheme(categories: CategoryWithCount[]): TabGroup[] {
 }
 
 /** Tab chứa một danh mục (để mở đúng tab khi từ trang chi tiết quay về). */
-export function tabOfCategory(slug: string, orderIndex: number): TabId {
-  return themeOf(slug, orderIndex).tab;
+export function tabOfCategory(c: CategoryLike): TabId {
+  return themeOf(c).tab;
 }

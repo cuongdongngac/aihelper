@@ -88,7 +88,7 @@ export function QuickEditPromptButton({
         const supabase = createClient();
         const { data, error } = await supabase
           .from("categories")
-          .select("id, name, slug, order_index")
+          .select("id, name, slug, order_index, tab")
           .order("order_index");
         if (error) throw error;
         if (alive) setCategories((data ?? []) as Category[]);

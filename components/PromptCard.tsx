@@ -13,7 +13,7 @@ export function PromptCard({ prompt }: { prompt: PromptWithCategories }) {
   const first = [...prompt.categories].sort(
     (a, b) => a.order_index - b.order_index,
   )[0];
-  const tabId = first ? tabOfCategory(first.slug, first.order_index) : "";
+  const tabId = first ? tabOfCategory(first) : "";
   return (
     <article className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       {/* Tiêu đề + nút sửa nhanh (admin) + nút sao chép gọn */}

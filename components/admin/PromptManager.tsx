@@ -23,12 +23,12 @@ export function PromptManager() {
       const [{ data: cats }, { data, error }] = await Promise.all([
         supabase
           .from("categories")
-          .select("id, name, slug, order_index")
+          .select("id, name, slug, order_index, tab")
           .order("order_index"),
         supabase
           .from("prompts")
           .select(
-            "id, title, prompt_content, guide_text, required_docs, sample_file_url, recommended_ai, is_published, order_index, prompt_categories(categories(id, name, slug, order_index))",
+            "id, title, prompt_content, guide_text, required_docs, sample_file_url, recommended_ai, is_published, order_index, prompt_categories(categories(id, name, slug, order_index, tab))",
           )
           .order("order_index"),
       ]);

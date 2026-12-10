@@ -9,8 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "seed": "node scripts/seed.mjs",
-    "seed:guideline": "node scripts/seed-guideline.mjs",
-    "seed:clinical": "node scripts/seed-clinical.mjs",
+    "seed:byt": "node scripts/seed-byt.mjs",
     "seed:ubnd": "node scripts/seed-ubnd.mjs"
   },
   "dependencies": {

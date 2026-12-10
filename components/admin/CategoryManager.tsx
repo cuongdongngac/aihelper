@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { TABS, resolveCategoryTab, tabInfo } from "@/lib/themes";
 import type { Category } from "@/lib/types";
 import { toSlug } from "@/lib/vietnamese";
 
-const emptyForm = { name: "", slug: "", order_index: 0 };
+const emptyForm = { name: "", slug: "", order_index: 0, tab: "tram" };
 
 export function CategoryManager() {
   const [items, setItems] = useState<Category[]>([]);
@@ -24,7 +25,7 @@ export function CategoryManager() {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("categories")
-        .select("id, name, slug, order_index")
+        .select("id, name, slug, order_index, tab")
         .order("order_index", { ascending: true });
       if (error) throw error;
       setItems((data ?? []) as Category[]);
@@ -49,7 +50,12 @@ export function CategoryManager() {
 
   function startEdit(c: Category) {
     setEditingId(c.id);
-    setForm({ name: c.name, slug: c.slug, order_index: c.order_index });
+    setForm({
+      name: c.name,
+      slug: c.slug,
+      order_index: c.order_index,
+      tab: resolveCategoryTab(c),
+    });
     setError(null);
   }
 
@@ -73,6 +79,7 @@ export function CategoryManager() {
         name: form.name.trim(),
         slug: form.slug.trim(),
         order_index: Number(form.order_index) || 0,
+        tab: form.tab,
       };
       if (editingId) {
         const { error } = await supabase
@@ -139,7 +146,7 @@ export function CategoryManager() {
       {/* Form thêm / sửa */}
       <form
         onSubmit={handleSave}
-        className="mt-4 grid grid-cols-1 gap-3 rounded-lg bg-slate-50 p-4 sm:grid-cols-[1fr_1fr_120px_auto]"
+        className="mt-4 grid grid-cols-1 gap-3 rounded-lg bg-slate-50 p-4 sm:grid-cols-[1fr_1fr_90px_190px_auto]"
       >
         <label className="flex flex-col gap-1 text-base">
           <span className="text-sm font-medium text-slate-600">Tên danh mục</span>
@@ -177,6 +184,20 @@ export function CategoryManager() {
             className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-base focus:border-sky-600 focus:outline-none"
           />
         </label>
+        <label className="flex flex-col gap-1 text-base">
+          <span className="text-sm font-medium text-slate-600">Tab lớn</span>
+          <select
+            value={form.tab}
+            onChange={(e) => setForm((f) => ({ ...f, tab: e.target.value }))}
+            className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-2 text-base focus:border-sky-600 focus:outline-none"
+          >
+            {TABS.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="flex items-end gap-2">
           <button
             type="submit"
@@ -213,7 +234,8 @@ export function CategoryManager() {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-slate-900">{c.name}</p>
                 <p className="truncate text-sm text-slate-500">
-                  {c.slug} · {counts.get(c.id) ?? 0} prompt
+                  {c.slug} · {counts.get(c.id) ?? 0} prompt ·{" "}
+                  {tabInfo(resolveCategoryTab(c)).name}
                 </p>
               </div>
               <button

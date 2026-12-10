@@ -37,7 +37,7 @@ export async function getCategories(): Promise<Category[]> {
   const supabase = createClient();
   const { data, error } = await supabase
     .from("categories")
-    .select("id, name, slug, order_index")
+    .select("id, name, slug, order_index, tab")
     .order("order_index", { ascending: true });
   if (error) {
     console.error("Lỗi tải danh mục:", error.message);
@@ -88,7 +88,7 @@ export async function getPublishedPrompts(): Promise<PromptWithCategories[]> {
   const { data, error } = await supabase
     .from("prompts")
     .select(
-      "id, title, prompt_content, guide_text, required_docs, sample_file_url, recommended_ai, is_published, order_index, prompt_categories(categories(id, name, slug, order_index))",
+      "id, title, prompt_content, guide_text, required_docs, sample_file_url, recommended_ai, is_published, order_index, prompt_categories(categories(id, name, slug, order_index, tab))",
     )
     .eq("is_published", true)
     .order("order_index", { ascending: true });
