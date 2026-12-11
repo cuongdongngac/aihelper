@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Bot,
   ChevronDown,
+  CircleHelp,
   FolderOpen,
   Home,
   LogIn,
@@ -25,6 +26,7 @@ type Account = { email: string; isAdmin: boolean } | null;
 const PUBLIC_LINKS = [
   { href: "/", label: "Trang chủ", icon: Home },
   { href: "/tim-kiem", label: "Tìm kiếm câu lệnh", icon: Search },
+  { href: "/tro-giup", label: "Trợ giúp & cách dùng", icon: CircleHelp },
 ];
 
 const ADMIN_LINKS = [
@@ -116,8 +118,20 @@ export function SiteHeader({ siteName }: { siteName: string }) {
           </span>
         </Link>
 
-        {/* Nút cài app (PWA) + menu ngữ cảnh */}
+        {/* Nút trợ giúp (luôn hiện) + nút cài app (PWA) + menu ngữ cảnh */}
         <div className="relative flex items-center gap-2">
+          <Link
+            href="/tro-giup"
+            aria-current={isActive("/tro-giup") ? "page" : undefined}
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 text-base font-semibold transition-colors sm:px-4 ${
+              isActive("/tro-giup")
+                ? "border-teal-600 bg-teal-600 text-white"
+                : "border-slate-300 bg-white text-teal-700 hover:border-teal-600 hover:bg-teal-50"
+            }`}
+          >
+            <CircleHelp className="h-5 w-5" aria-hidden />
+            Trợ giúp
+          </Link>
           <InstallAppButton appName={siteName} />
           {account === undefined ? (
             <span className="block h-10 w-16 animate-pulse rounded-full bg-slate-100" />

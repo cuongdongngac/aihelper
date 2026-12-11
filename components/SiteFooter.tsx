@@ -29,6 +29,12 @@ export function SiteFooter({ siteName }: { siteName: string }) {
             Tìm kiếm
           </Link>
           <Link
+            href="/tro-giup"
+            className="text-slate-600 underline-offset-2 hover:text-teal-700 hover:underline"
+          >
+            Trợ giúp & cách dùng
+          </Link>
+          <Link
             href="/login"
             className="text-slate-600 underline-offset-2 hover:text-teal-700 hover:underline"
           >

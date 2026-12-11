@@ -104,6 +104,14 @@ function AdminPageInner() {
             </p>
           </div>
           <a
+            href="/tro-giup"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-base font-medium text-slate-700 hover:border-teal-600 hover:text-teal-700"
+          >
+            Trợ giúp
+          </a>
+          <a
             href="/"
             target="_blank"
             rel="noreferrer"

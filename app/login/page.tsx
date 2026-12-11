@@ -322,6 +322,11 @@ function LoginPageInner() {
           </p>
         )}
         <p className="mt-3 text-center text-sm">
+          <a href="/tro-giup" className="text-sky-700 underline">
+            Chưa rõ cách dùng? Xem trợ giúp
+          </a>
+        </p>
+        <p className="mt-2 text-center text-sm">
           <a href="/" className="text-sky-700 underline">
             ← Về trang công khai
           </a>

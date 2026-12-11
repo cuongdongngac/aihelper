@@ -1,4 +1,4 @@
-import { Database, Search, Settings2 } from "lucide-react";
+import { CircleHelp, Database, Search, Settings2 } from "lucide-react";
 import { CategoryBrowser } from "@/components/CategoryBrowser";
 import { getCategoriesWithCounts } from "@/lib/queries";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -100,6 +100,17 @@ export default async function HomePage({ searchParams }: Props) {
             className="min-h-[52px] w-full rounded-xl border border-slate-300 bg-white pl-12 pr-4 text-base text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
           />
         </form>
+        <a
+          href="/tro-giup"
+          className="mx-auto mt-4 flex max-w-xl items-center gap-3 rounded-xl border border-teal-600/25 bg-teal-50 px-4 py-3 text-left transition-colors hover:border-teal-600/50 hover:bg-teal-100/60"
+        >
+          <CircleHelp className="h-8 w-8 shrink-0 text-teal-700" aria-hidden />
+          <span className="text-base leading-snug text-slate-700">
+            <strong className="text-teal-800">Mới dùng lần đầu?</strong> Xem cách
+            hệ thống hoạt động: hỏi tổng quát không cần đăng nhập, hỏi chuyên
+            sâu có quy chiếu qua chat Dify →
+          </span>
+        </a>
       </div>
 
       {/* Duyệt theo tab + chủ đề */}
