@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react";
 import { Bot } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { isDifyUrl, resolveDifyAppUrl } from "@/lib/dify";
+import {
+  buildAntigravityUrl,
+  isAiAppUrl,
+  isAntigravityUrl,
+  resolveDifyAppUrl,
+} from "@/lib/dify";
 
 // Cache dùng chung giữa mọi thẻ trên trang.
 let cachedLoggedIn: boolean | null = null;
@@ -46,7 +51,7 @@ async function fetchTabUrls(): Promise<Record<string, string>> {
     for (const [id, url] of Object.entries(
       body.tabs as Record<string, unknown>,
     )) {
-      if (isDifyUrl(url)) clean[id] = url.trim();
+      if (isAiAppUrl(url)) clean[id] = url.trim();
     }
     return clean;
   } catch {
@@ -83,11 +88,15 @@ async function copyToClipboard(text: string): Promise<void> {
 /**
  * Nút "Dùng với AI" (icon robot) đặt cạnh nút sao chép trên mỗi thẻ prompt.
  * Chỉ hiện khi đã đăng nhập (mọi vai trò) VÀ tab của prompt gắn được một
- * App Dify (URL riêng của tab, hoặc URL mặc định từ biến môi trường).
+ * App (URL riêng của tab, hoặc URL mặc định từ biến môi trường).
  * Khách chưa đăng nhập hoặc không có URL → không render gì.
  *
- * Khi bấm: chép nội dung prompt vào clipboard, hiện toast 4 giây,
- * rồi mở App Dify trong tab mới.
+ * Khi bấm: chép TOÀN BỘ nội dung prompt vào clipboard, hiện toast 4 giây,
+ * rồi mở App:
+ * - Link antigravity:// → mở app Antigravity Desktop (Windows/macOS) với
+ *   prompt điền sẵn vào ô chat; prompt dài thì phần tự điền bị cắt bớt
+ *   nhưng bản đầy đủ vẫn nằm trong clipboard để dán bù.
+ * - Link http(s) (Dify) → mở trong tab trình duyệt mới để dán tay.
  */
 export function ChatWithDifyButton({
   text,
@@ -99,7 +108,7 @@ export function ChatWithDifyButton({
   tabId: string;
 }) {
   const [targetUrl, setTargetUrl] = useState<string | null>(null);
-  const [toast, setToast] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -129,26 +138,49 @@ export function ChatWithDifyButton({
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(false), 4000);
+    const timer = setTimeout(() => setToast(null), 4000);
     return () => clearTimeout(timer);
   }, [toast]);
 
   if (targetUrl === null) return null;
 
   async function handleClick() {
-    // Chép dự phòng (không chặn mở tab nếu clipboard lỗi).
+    // Luôn chép TOÀN BỘ nội dung trước (không chặn mở app nếu clipboard lỗi).
     await copyToClipboard(text).catch(() => {});
-    setToast(true);
-    window.open(targetUrl as string, "_blank", "noopener,noreferrer");
+    const url = targetUrl as string;
+    if (isAntigravityUrl(url)) {
+      const { url: deepLink, truncated } = buildAntigravityUrl(url, text);
+      setToast(
+        truncated
+          ? "Câu lệnh dài nên phần tự điền bị cắt bớt — toàn bộ đã sao chép, bạn dán (Ctrl+V / Cmd+V) bù vào ô chat Antigravity nhé."
+          : "Đã mở Antigravity với câu lệnh điền sẵn (bản đầy đủ cũng đã sao chép).",
+      );
+      // Mở app desktop qua protocol: bấm một thẻ <a> tạm để chạy ổn trên
+      // Chrome/Edge/Safari cả Windows lẫn macOS.
+      const a = document.createElement("a");
+      a.href = deepLink;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      return;
+    }
+    setToast(
+      "✅ Đã sao chép câu lệnh! Hãy dán (Ctrl+V) vào ô Prompt Mẫu bên Dify nhé.",
+    );
+    window.open(url, "_blank", "noopener,noreferrer");
   }
+
+  const isDesktop = isAntigravityUrl(targetUrl);
+  const action = isDesktop ? "Mở trong Antigravity" : "Dùng với AI";
 
   return (
     <>
       <button
         type="button"
         onClick={handleClick}
-        title={`Dùng với AI: ${label}`}
-        aria-label={`Dùng với AI: ${label}`}
+        title={`${action}: ${label}`}
+        aria-label={`${action}: ${label}`}
         className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-teal-600 hover:text-teal-700"
       >
         <Bot className="h-5 w-5" aria-hidden />
@@ -158,8 +190,7 @@ export function ChatWithDifyButton({
           role="status"
           className="fixed bottom-6 left-1/2 z-[60] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-left text-base text-teal-900 shadow-lg"
         >
-          ✅ Đã sao chép câu lệnh! Hãy dán (Ctrl+V) vào ô Prompt Mẫu bên Dify
-          nhé.
+          {toast}
         </div>
       )}
     </>

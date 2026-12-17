@@ -93,8 +93,11 @@ export function TabDifyManager() {
     <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <h2 className="text-lg font-bold text-slate-900">App Dify theo tab</h2>
       <p className="mt-1 text-base text-slate-600">
-        Mỗi tab lớn gắn một App Dify nội bộ. Tab nào để trống thì dùng URL mặc
-        định, không có nữa thì ẩn nút.
+        Mỗi tab lớn gắn một App nội bộ (web Dify hoặc Antigravity Desktop).
+        Tab nào để trống thì dùng URL mặc định, không có nữa thì ẩn nút.
+        Link Antigravity khai dạng gọn như{" "}
+        <code className="rounded bg-slate-100 px-1">antigravity://chat</code> —
+        nội dung prompt sẽ tự gắn vào ô chat khi bấm nút.
       </p>
 
       {error && (
@@ -126,7 +129,7 @@ export function TabDifyManager() {
                 onChange={(e) =>
                   setUrls((u) => ({ ...u, [tab.id]: e.target.value }))
                 }
-                placeholder="https://dify.noi-bo.vn/chat/xxx"
+                placeholder="https://dify.noi-bo.vn/chat/xxx hoặc antigravity://chat"
                 inputMode="url"
                 className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-base focus:border-sky-600 focus:outline-none"
               />

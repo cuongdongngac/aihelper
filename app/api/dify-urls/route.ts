@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { isDifyUrl } from "@/lib/dify";
+import { isAiAppUrl } from "@/lib/dify";
 import type { TabDifyApp } from "@/lib/types";
 
 /**
@@ -25,7 +25,8 @@ export async function GET() {
   }
   const tabs: Record<string, string> = {};
   for (const row of (data ?? []) as TabDifyApp[]) {
-    if (isDifyUrl(row.dify_app_url)) tabs[row.tab_id] = row.dify_app_url.trim();
+    if (isAiAppUrl(row.dify_app_url))
+      tabs[row.tab_id] = row.dify_app_url.trim();
   }
   return NextResponse.json(
     { tabs },

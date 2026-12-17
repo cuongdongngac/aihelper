@@ -80,8 +80,13 @@ prompt là tab của danh mục đầu tiên (xếp theo `order_index`). Link Di
 trả cho session đăng nhập qua API `/api/dify-urls` (khách nhận 401), nên
 không lọt vào HTML của khách.
 
-Khi bấm nút: web chép nội dung prompt vào clipboard, hiện toast 4 giây
-nhắc dán (Ctrl+V) vào ô Prompt Mẫu bên Dify, rồi mở App trong tab mới.
+Khi bấm nút: web chép toàn bộ nội dung prompt vào clipboard, hiện
+toast 4 giây, rồi mở App:
+- Link `https://...` (Dify): mở trong tab trình duyệt mới để dán tay.
+- Link `antigravity://chat` (Antigravity Desktop, Windows/macOS): mở app
+  với prompt điền sẵn vào ô chat (`?prompt=...`). Prompt dài quá ~2000
+  ký tự link thì phần tự điền bị cắt bớt, bản đầy đủ vẫn nằm trong
+  clipboard để dán bù (Ctrl+V / Cmd+V).
 
 ## Bật đăng nhập Google (Supabase Dashboard)
 
