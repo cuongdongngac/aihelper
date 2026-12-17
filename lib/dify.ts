@@ -68,7 +68,8 @@ export const MAX_APP_LINK_LENGTH = 2000;
 /**
  * Gắn nội dung prompt vào link Antigravity (`?prompt=...` hoặc
  * `&prompt=...` nếu link gốc đã có query). Link gốc nên khai dạng gọn
- * như `antigravity://chat`, không kèm sẵn prompt.
+ * như `antigravity://chat`, không kèm sẵn prompt; nếu lỡ khai kèm thì
+ * giá trị cũ bị thay bằng nội dung thật (không gắn trùng).
  *
  * Nếu prompt dài quá ngưỡng an toàn thì cắt bớt phần tự điền
  * (`truncated: true`) — phía gọi vẫn chép TOÀN BỘ nội dung vào
@@ -79,7 +80,11 @@ export function buildAntigravityUrl(
   prompt: string,
 ): { url: string; truncated: boolean } {
   const base = baseUrl.trim();
-  const prefix = `${base}${base.includes("?") ? "&" : "?"}prompt=`;
+  // Link khai đã có sẵn prompt= thì THAY giá trị của nó, không gắn thêm
+  // tham số thứ hai (app nhận 2 prompt sẽ mở 2 lần).
+  const prefix = /([?&])prompt=[^&]*/i.test(base)
+    ? base.replace(/([?&])prompt=[^&]*/i, "$1prompt=")
+    : `${base}${base.includes("?") ? "&" : "?"}prompt=`;
   const room = MAX_APP_LINK_LENGTH - prefix.length;
   const full = encodeURIComponent(prompt);
   if (full.length <= room) return { url: prefix + full, truncated: false };
