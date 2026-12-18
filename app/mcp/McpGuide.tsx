@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  Bot,
   Check,
   Copy,
   KeyRound,
@@ -13,7 +14,9 @@ import {
 } from "lucide-react";
 import {
   MCP_CONFIG_PATHS,
+  MCP_CONFIG_PATTERNS,
   OS_LABEL,
+  buildAgentPrompt,
   buildShellCommand,
   buildWindowsCommand,
   renderServerSnippet,
@@ -229,6 +232,18 @@ function ServerCard({
           TOKEN: token,
         })
       : "";
+  // Câu nhờ agent tự cài: server mạng thì chỉ cần 3 thông số, server
+  // chạy trên máy thì nhúng nguyên đoạn JSON.
+  const agentPrompt = token
+    ? buildAgentPrompt({
+        serverKey: server.slug,
+        configPattern: MCP_CONFIG_PATTERNS[os],
+        configDescription:
+          oneLinerSupported && server.server_url
+            ? `- Tên: ${server.slug}\n- Địa chỉ (serverUrl): ${server.server_url}\n- Mã đăng nhập (header Authorization): Bearer ${token}`
+            : `Thêm đoạn JSON sau vào trong mục "mcpServers" (giữ nguyên các mục khác):\n\`\`\`json\n${snippet}\n\`\`\``,
+      })
+    : "";
 
   return (
     <section
@@ -258,11 +273,44 @@ function ServerCard({
         </p>
       ) : (
         <div className="mt-4 flex flex-col gap-5">
+          <div>
+            <h3 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+              <Bot className="h-5 w-5 text-teal-700" aria-hidden />
+              Cách 1 (dễ nhất): nhờ Antigravity tự cài
+            </h3>
+            <p className="mt-1 text-base leading-relaxed text-slate-600">
+              Antigravity tự sửa được file cấu hình của chính nó — bạn chỉ cần
+              gửi cho nó câu dưới đây, khỏi đụng vào cmd hay file gì cả.
+            </p>
+            <ol className="mt-3 flex flex-col gap-3">
+              <Step n={1}>Bấm nút “Sao chép câu lệnh” ở dưới.</Step>
+              <Step n={2}>
+                Sang Antigravity, dán vào ô chat AI rồi gửi.
+              </Step>
+              <Step n={3}>
+                Khi nó hỏi cho phép sửa file, bấm <strong>Đồng ý</strong> (Cho
+                phép).
+              </Step>
+              <Step n={4}>Đợi nó báo làm xong.</Step>
+            </ol>
+            <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-slate-900 p-3 font-mono text-sm leading-relaxed text-green-200">
+              {agentPrompt}
+            </pre>
+            <div className="mt-2">
+              <CopyButton text={agentPrompt} label="Sao chép câu lệnh" />
+            </div>
+            <p className="mt-2 flex items-start gap-2 text-sm text-slate-500">
+              <KeyRound className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              Câu lệnh chứa mã riêng của bạn — đừng gửi cho ai khác. Nếu AI làm
+              không được hoặc hỏi khó hiểu, sang cách 2.
+            </p>
+          </div>
+
           {oneLinerSupported ? (
             <div>
               <h3 className="flex items-center gap-2 text-lg font-bold text-slate-900">
                 <Terminal className="h-5 w-5 text-teal-700" aria-hidden />
-                Cách 1 (khuyên dùng): dán 1 lệnh là xong
+                Cách 2: dán 1 lệnh là xong
               </h3>
               <p className="mt-1 text-base leading-relaxed text-slate-600">
                 Lệnh này tự tìm đúng file cấu hình, tự sao lưu bản cũ và tự
@@ -330,13 +378,13 @@ function ServerCard({
           ) : (
             <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-base text-slate-600">
               MCP này chạy ngay trên máy (không qua mạng) nên chưa có lệnh tự
-              động — hãy làm theo cách thủ công dưới đây.
+              động — hãy dùng cách 1 hoặc cách thủ công dưới đây.
             </p>
           )}
 
           <details className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
             <summary className="cursor-pointer text-base font-semibold text-slate-800">
-              Cách 2 (thủ công): tự thêm vào file cấu hình
+              Cách 3 (thủ công): tự thêm vào file cấu hình
             </summary>
             <div className="mt-2 text-base leading-relaxed text-slate-600">
               <p>

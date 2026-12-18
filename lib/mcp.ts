@@ -27,6 +27,36 @@ export const MCP_CONFIG_PATHS: Record<OsKind, string> = {
   linux: "/home/<tên đăng nhập>/.gemini/config/mcp_config.json",
 };
 
+/** Đường dẫn dạng biến môi trường để dặn agent (không cần tên user). */
+export const MCP_CONFIG_PATTERNS: Record<OsKind, string> = {
+  windows: String.raw`%USERPROFILE%\.gemini\config\mcp_config.json`,
+  mac: "~/.gemini/config/mcp_config.json",
+  linux: "~/.gemini/config/mcp_config.json",
+};
+
+/**
+ * Câu prompt để user dán vào chat Antigravity, nhờ chính nó tự cài.
+ * Giữ tối giản: chỉ đưa thông số + gợi ý đường dẫn một dòng, vì
+ * agent thường đã biết file config của mình ở đâu.
+ */
+export function buildAgentPrompt(opts: {
+  serverKey: string;
+  configPattern: string;
+  /** Mô tả cấu hình cần thêm: vài dòng thông số hoặc một khối JSON. */
+  configDescription: string;
+}): string {
+  const { serverKey, configPattern, configDescription } = opts;
+  return (
+    `Hãy thêm MCP server sau vào cấu hình Antigravity trên máy này giúp tôi:\n` +
+    `${configDescription}\n` +
+    `\n` +
+    `(File config thường nằm ở ${configPattern}. Hãy: sao lưu file cũ trước khi sửa; ` +
+    `chỉ thêm/cập nhật đúng mục "${serverKey}", giữ nguyên các mục khác; ` +
+    `ghi file xong đọc lại để kiểm tra. Nếu file hiện tại không đúng định dạng JSON ` +
+    `thì dừng lại và báo tôi, không ghi đè. Làm xong báo tôi tắt hẳn Antigravity rồi mở lại.)`
+  );
+}
+
 /** Thay các chỗ đặt {{TOKEN}}, {{SERVER_URL}}... trong mẫu JSON của admin. */
 function replacePlaceholders(
   value: unknown,
