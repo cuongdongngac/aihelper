@@ -52,3 +52,23 @@ export type AdminUser = {
   role: "admin" | "user";
   created_at: string;
 };
+
+/** Một dòng trong bảng mcp_servers: MCP mà web hướng dẫn cài. */
+export type McpServer = {
+  id: string;
+  slug: string;
+  display_name: string;
+  description: string | null;
+  transport: string;
+  server_url: string | null;
+  /** Mẫu JSON do admin dán, chứa chỗ đặt {{SERVER_URL}}, {{TOKEN}}. */
+  config_template: unknown;
+  order_index: number;
+};
+
+/** Token của user đang đăng nhập cho một MCP (bảng mcp_credentials). */
+export type McpCredential = {
+  server_id: string;
+  token: string;
+  label: string | null;
+};

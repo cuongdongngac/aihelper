@@ -12,6 +12,7 @@ import {
   LogIn,
   LogOut,
   MessagesSquare,
+  Plug,
   Search,
   Settings2,
   Stethoscope,
@@ -194,6 +195,21 @@ export function SiteHeader({ siteName }: { siteName: string }) {
                       {label}
                     </Link>
                   ))}
+
+                  {account && (
+                    <Link
+                      href="/mcp"
+                      aria-current={isActive("/mcp") ? "page" : undefined}
+                      className={`flex items-center gap-2.5 px-4 py-2.5 text-base font-medium transition-colors ${
+                        isActive("/mcp")
+                          ? "bg-teal-50 text-teal-800"
+                          : "text-slate-700 hover:bg-teal-50 hover:text-teal-800"
+                      }`}
+                    >
+                      <Plug className="h-4 w-4" aria-hidden />
+                      MCP của tôi
+                    </Link>
+                  )}
 
                   {account?.isAdmin && (
                     <>
