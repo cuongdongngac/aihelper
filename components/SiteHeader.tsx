@@ -35,6 +35,7 @@ const ADMIN_LINKS = [
   { href: "/admin?tab=categories", label: "Danh mục", icon: FolderOpen },
   { href: "/admin?tab=dify", label: "App Dify", icon: Bot },
   { href: "/admin?tab=users", label: "Người dùng", icon: Users },
+  { href: "/admin?tab=mcp", label: "MCP", icon: Plug },
 ];
 
 /**

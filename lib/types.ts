@@ -63,6 +63,7 @@ export type McpServer = {
   server_url: string | null;
   /** Mẫu JSON do admin dán, chứa chỗ đặt {{SERVER_URL}}, {{TOKEN}}. */
   config_template: unknown;
+  is_active: boolean;
   order_index: number;
 };
 

@@ -2,21 +2,23 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bot, ExternalLink, FolderOpen, LogOut, MessagesSquare, Users } from "lucide-react";
+import { Bot, ExternalLink, FolderOpen, LogOut, MessagesSquare, Plug, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { CategoryManager } from "@/components/admin/CategoryManager";
+import { McpManager } from "@/components/admin/McpManager";
 import { PromptManager } from "@/components/admin/PromptManager";
 import { TabDifyManager } from "@/components/admin/TabDifyManager";
 import { UserManager } from "@/components/admin/UserManager";
 
-type Tab = "prompts" | "categories" | "dify" | "users";
+type Tab = "prompts" | "categories" | "dify" | "users" | "mcp";
 
 function isTab(value: string | null): value is Tab {
   return (
     value === "prompts" ||
     value === "categories" ||
     value === "dify" ||
-    value === "users"
+    value === "users" ||
+    value === "mcp"
   );
 }
 
@@ -41,7 +43,7 @@ function AdminPageInner() {
   const [email, setEmail] = useState("");
   const [tab, setTab] = useState<Tab>("prompts");
 
-  // Cho phép menu trỏ thẳng từng thẻ qua /admin?tab=prompts|categories|dify|users.
+  // Cho phép menu trỏ thẳng từng thẻ qua /admin?tab=prompts|categories|dify|users|mcp.
   useEffect(() => {
     const t = searchParams.get("tab");
     if (isTab(t)) setTab(t);
@@ -132,7 +134,7 @@ function AdminPageInner() {
       </header>
 
       <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6">
-        <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:grid-cols-5">
           <button
             type="button"
             onClick={() => changeTab("prompts")}
@@ -181,6 +183,18 @@ function AdminPageInner() {
             <Users className="h-5 w-5" aria-hidden />
             Người dùng
           </button>
+          <button
+            type="button"
+            onClick={() => changeTab("mcp")}
+            className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg text-base font-semibold ${
+              tab === "mcp"
+                ? "bg-sky-600 text-white"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <Plug className="h-5 w-5" aria-hidden />
+            MCP
+          </button>
         </div>
 
         {tab === "prompts" ? (
@@ -189,8 +203,10 @@ function AdminPageInner() {
           <CategoryManager />
         ) : tab === "dify" ? (
           <TabDifyManager />
-        ) : (
+        ) : tab === "users" ? (
           <UserManager />
+        ) : (
+          <McpManager />
         )}
       </main>
     </div>
